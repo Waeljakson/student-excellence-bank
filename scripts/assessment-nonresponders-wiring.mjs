@@ -20,12 +20,11 @@ update("src/AssessmentAdmin.tsx",source=>{
   );
 
   const reportAnchor='{sc.code==="GAMING_USE_V1"&&<GamingAssessmentReport data={data} schoolName={schoolName}/>}';
-  if(!s.includes(reportAnchor))throw Error("Gaming report render anchor missing");
-  s=insertOnce(s,
-    '\n   {sc.code==="GAMING_USE_V1"&&<AssessmentNonrespondersReport scaleId={sc.id} schoolName={schoolName}/>} ',
-    reportAnchor,
-    "after"
-  );
+  const reportMarker='<AssessmentNonrespondersReport scaleId={sc.id} schoolName={schoolName}/>';
+  if(!s.includes(reportMarker)){
+    if(!s.includes(reportAnchor))throw Error("Gaming report render anchor missing");
+    s=s.replace(reportAnchor,reportAnchor+'\n   {sc.code==="GAMING_USE_V1"&&'+reportMarker+'}');
+  }
   return s;
 });
 console.log("assessment-nonresponders-wiring: ready");

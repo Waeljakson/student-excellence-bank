@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from "react";
 import {niceError,rpc} from "./client";
+import {kickFollowupWhatsappDispatch} from "./whatsapp-dispatch";
 import "./guardian-portal.css";
 import "./periodic-evaluation.css";
 
@@ -61,8 +62,8 @@ export default function StudentFollowupNotebook({roles=[]}:{roles?:string[]}){
   const classHomework=notes.filter(n=>(isAllClasses||n.class_id===classId)&&n.note_kind==="HOMEWORK").length;
   const selectedLabel=isAllClasses?"كل الفصول":(selectedClass?.label||"");
 
-  async function saveStudent(){if(!studentId||!text.trim())return;setBusy(true);setMsg("");try{await rpc("api_add_student_followup_note",{p_student_id:studentId,p_kind:kind,p_category_ar:category,p_note_text:text});setText("");setMsg("تم حفظ الملاحظة وإتاحتها لولي الأمر.");await load()}catch(e){setMsg(niceError(e))}finally{setBusy(false)}}
-  async function saveClass(){if(!classId||!text.trim())return;setBusy(true);setMsg("");try{const r=await rpc<any>("api_add_class_followup_note",{p_class_id:classId,p_kind:kind,p_category_ar:category,p_note_text:text});setText("");setMsg(`تم إرسال الملاحظة إلى ${r.count||0} طالب في الفصل.`);await load()}catch(e){setMsg(niceError(e))}finally{setBusy(false)}}
+  async function saveStudent(){if(!studentId||!text.trim())return;setBusy(true);setMsg("");try{await rpc("api_add_student_followup_note",{p_student_id:studentId,p_kind:kind,p_category_ar:category,p_note_text:text});kickFollowupWhatsappDispatch();setText("");setMsg("تم حفظ الملاحظة وإتاحتها لولي الأمر.");await load()}catch(e){setMsg(niceError(e))}finally{setBusy(false)}}
+  async function saveClass(){if(!classId||!text.trim())return;setBusy(true);setMsg("");try{const r=await rpc<any>("api_add_class_followup_note",{p_class_id:classId,p_kind:kind,p_category_ar:category,p_note_text:text});kickFollowupWhatsappDispatch();setText("");setMsg(`تم إرسال الملاحظة إلى ${r.count||0} طالب في الفصل.`);await load()}catch(e){setMsg(niceError(e))}finally{setBusy(false)}}
 
   async function deleteNegativeNote(n:Note){
     if(!isSuperAdmin||n.note_kind!=="NEGATIVE"||deletingId)return;

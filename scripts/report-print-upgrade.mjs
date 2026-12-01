@@ -21,5 +21,5 @@ writeFileSync(behavioralPath,behavioral);
 
 const swPath="public/sw.js";
 let sw=readFileSync(swPath,"utf8");
-sw=sw.replace(/mishkat-bank-shell-v\d+/,"mishkat-bank-shell-v55");
+sw=sw.replace(/mishkat-bank-shell-v\d+/,"mishkat-bank-shell-v56");
 writeFileSync(swPath,sw);

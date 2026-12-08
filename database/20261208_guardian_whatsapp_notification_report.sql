@@ -12,6 +12,7 @@ DECLARE
   au uuid;
   uid uuid;
   sid uuid;
+  school_code text;
   rows_json jsonb;
   total_count int;
   sent_count int;
@@ -21,10 +22,16 @@ BEGIN
   au:=NULLIF(NULLIF(auth.user_id(),''),'anonymous')::uuid;
   IF au IS NULL THEN RAISE EXCEPTION 'AUTH_REQUIRED'; END IF;
 
-  SELECT id,school_id INTO uid,sid
-  FROM public.app_users
-  WHERE auth_user_id=au AND is_active
+  SELECT au2.id,au2.school_id,sc.code
+  INTO uid,sid,school_code
+  FROM public.app_users au2
+  JOIN public.schools sc ON sc.id=au2.school_id
+  WHERE au2.auth_user_id=au AND au2.is_active
   LIMIT 1;
+
+  IF school_code IS DISTINCT FROM 'MISHKAT' THEN
+    RAISE EXCEPTION 'GUARDIAN_NOTIFICATION_REPORT_SCHOOL_NOT_ALLOWED';
+  END IF;
 
   IF uid IS NULL OR NOT EXISTS(
     SELECT 1 FROM public.user_roles

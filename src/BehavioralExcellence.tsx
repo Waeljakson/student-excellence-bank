@@ -4,13 +4,12 @@ import * as XLSX from "xlsx";
 import "./engagement.css";
 
 type Student={id:string;student_no:string;name:string;grade_name:string;class_name:string;class_id?:string;points:number};
-type Cycle={id:string;title_ar:string;description_ar:string;starts_at:string;ends_at:string;status:"SCHEDULED"|"ACTIVE"|"CLOSED";activated_at?:string|null;closed_at?:string|null;winners_published_at?:string|null;winners_count?:number};
+type Cycle={id:string;title_ar:string;description_ar:string;starts_at:string;ends_at:string;status:"SCHEDULED"|"ACTIVE"|"CLOSED";activated_at?:string|null;closed_at?:string|null;winners_published_at?:string|null;winners_count?:number;archived_top_five?:Array<Leader&{grade_rank?:number;pick_order?:number}>};
 type Nomination={class_id:string;student_ids:string[]};
 type Leader={student_id:string;student_name:string;student_no:string;grade_name:string;class_name:string;nomination_count:number;rank:number};
 type ParticipationClass={class_id:string;grade_name:string;class_name:string;nomination_count:number;complete:boolean};
 type TeacherParticipation={staff_id:string;teacher_name:string;subject_name?:string|null;user_id?:string|null;account_ready:boolean;assigned_classes:number;started_classes:number;completed_classes:number;remaining_classes:number;nomination_count:number;classes:ParticipationClass[];status:"COMPLETE"|"PARTIAL"|"NOT_NOMINATED"|"NO_ACCOUNT"|"NO_CLASSES"};
 type Data={is_teacher:boolean;can_activate:boolean;can_manage:boolean;visible_to_teacher:boolean;cycle:Cycle|null;cycles:Cycle[];assigned_class_ids:string[];my_nominations:Nomination[];leaderboard:Leader[];teacher_participation?:TeacherParticipation[]};
-type ArchivedCycleReport={cycle:Cycle;leaderboard:Array<Leader&{grade_rank?:number;pick_order?:number}>};
 type Props={students:Student[];schoolName?:string};
 const fmt=(v?:string|null)=>v?new Date(v).toLocaleString("ar-SA",{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"—";
 const statusLabel=(s?:string)=>s==="ACTIVE"?"مفعلة":s==="SCHEDULED"?"بانتظار تفعيل الموجه":s==="CLOSED"?"منتهية":"غير مجدولة";
@@ -147,15 +146,13 @@ th:nth-child(8),td:nth-child(8){width:29%}
 </main><script>const startPrint=()=>setTimeout(()=>{window.focus();window.print()},650);if(document.readyState==="complete"){startPrint()}else{window.addEventListener("load",startPrint,{once:true})}<\/script></body></html>`);
     w.document.close();
   }
-  async function printArchivedCycle(cycleId:string){
-    setArchiveBusy(cycleId);setMsg("");
+  function printArchivedCycle(cycle:Cycle){
+    setArchiveBusy(cycle.id);setMsg("");
     try{
-      const report=await rpc<ArchivedCycleReport>("api_behavioral_cycle_report",{p_cycle_id:cycleId});
-      const cycle=report.cycle;
       const gradeOrder=["الأول المتوسط","الثاني المتوسط","الثالث المتوسط","الأول الثانوي","الثاني الثانوي"];
       const groups=gradeOrder.map(grade_name=>({
         grade_name,
-        students:(report.leaderboard||[])
+        students:(cycle.archived_top_five||[])
           .filter(x=>x.grade_name===grade_name)
           .sort((a:any,b:any)=>(Number(a.pick_order||999)-Number(b.pick_order||999))||(Number(a.grade_rank||a.rank||999)-Number(b.grade_rank||b.rank||999))||a.student_name.localeCompare(b.student_name,"ar"))
           .slice(0,5)
@@ -303,7 +300,7 @@ if(!imgs.length)doPrint();
 
     {data.can_manage&&(!c||c.status==="CLOSED")&&<section className="panel behavioral-admin-panel"><div className="panel-title"><div><h3>تجهيز دورة التميز السلوكي</h3><p>بصفتك مدير نظام المدرسة يمكنك إنشاء دورة جديدة لمدرستك فقط، ثم تفعيلها للمعلمين من نفس الصفحة.</p></div><span className="counter">مدير المدرسة</span></div><form className="behavioral-cycle-form" onSubmit={createCycle}><div className="behavioral-cycle-head"><div><span>اسم البرنامج</span><strong>التميز السلوكي</strong></div><div className="behavioral-time-fields"><label>بداية الدورة<input type="datetime-local" required value={cycleStart} onChange={e=>setCycleStart(e.target.value)}/></label><label>نهاية الدورة<input type="datetime-local" required value={cycleEnd} onChange={e=>setCycleEnd(e.target.value)}/></label></div></div><label>وصف الدورة<textarea rows={3} required value={cycleDesc} onChange={e=>setCycleDesc(e.target.value)}/></label><div className="behavioral-admin-note"><b>آلية البرنامج:</b><span>3 طلاب من كل فصل لكل معلم · كل ترشيح = صوت واحد · الصدارة للأكثر ترشيحًا.</span></div><button className="btn primary" disabled={busy==="CREATE"}>{busy==="CREATE"?"جارٍ تجهيز الدورة...":"تجهيز دورة جديدة"}</button></form></section>}
 
-    {(data.can_activate||data.can_manage)&&data.cycles?.some(x=>x.status==="CLOSED")&&<section className="panel behavioral-admin-panel"><div className="panel-title"><div><h3>سجل مسابقات التميز السلوكي المنتهية</h3><p>يمكن فتح تقرير أي دورة سابقة وطباعته أو حفظه PDF دون إعادة تفعيل المسابقة أو تغيير نتائجها.</p></div><span className="counter">{data.cycles.filter(x=>x.status==="CLOSED").length}</span></div><div className="behavioral-cycle-list">{data.cycles.filter(x=>x.status==="CLOSED").map(old=><article key={old.id}><div><b>{old.title_ar}</b><small>{fmt(old.starts_at)} — {fmt(old.ends_at)}</small><p>{old.winners_published_at?`تم اعتماد ${Number(old.winners_count||0).toLocaleString("ar-SA")} فائزًا`:"الدورة منتهية"}</p></div><div className="cycle-actions"><span className="cycle-status closed">منتهية</span><button className="btn ghost" disabled={archiveBusy===old.id} onClick={()=>printArchivedCycle(old.id)}>{archiveBusy===old.id?"جارٍ تجهيز التقرير...":"طباعة تقرير المسابقة"}</button></div></article>)}</div></section>}
+    {(data.can_activate||data.can_manage)&&data.cycles?.some(x=>x.status==="CLOSED")&&<section className="panel behavioral-admin-panel"><div className="panel-title"><div><h3>سجل مسابقات التميز السلوكي المنتهية</h3><p>يمكن فتح تقرير أي دورة سابقة وطباعته أو حفظه PDF دون إعادة تفعيل المسابقة أو تغيير نتائجها.</p></div><span className="counter">{data.cycles.filter(x=>x.status==="CLOSED").length}</span></div><div className="behavioral-cycle-list">{data.cycles.filter(x=>x.status==="CLOSED").map(old=><article key={old.id}><div><b>{old.title_ar}</b><small>{fmt(old.starts_at)} — {fmt(old.ends_at)}</small><p>{old.winners_published_at?`تم اعتماد ${Number(old.winners_count||0).toLocaleString("ar-SA")} فائزًا`:"الدورة منتهية"}</p></div><div className="cycle-actions"><span className="cycle-status closed">منتهية</span><button className="btn ghost" disabled={archiveBusy===old.id} onClick={()=>printArchivedCycle(old)}>{archiveBusy===old.id?"جارٍ تجهيز التقرير...":"طباعة تقرير المسابقة"}</button></div></article>)}</div></section>}
 
     {c&&data.can_activate&&<section className="panel guidance-activation"><div><h3>تحكم الموجه الطلابي</h3><p>{c.status==="SCHEDULED"?"الدورة مجهزة ولكنها مخفية عن المعلمين. فعّلها عندما تريد بدء البرنامج.":c.status==="ACTIVE"?"الدورة مفعلة. يمكنك تمديد وقت الترشيح ساعة أو ساعتين، أو إغلاق الدورة عند الانتهاء.":"هذه الدورة منتهية."}</p></div>{c.status==="SCHEDULED"?<button className="btn primary" disabled={!!busy} onClick={()=>cycleAction("ACTIVATE")}>{busy==="ACTIVATE"?"جارٍ التفعيل...":"تفعيل البرنامج للمعلمين"}</button>:c.status==="ACTIVE"?<div className="behavioral-guidance-actions"><button className="btn secondary" disabled={!!busy} onClick={()=>extendCycle(1)}>{busy==="EXTEND_1H"?"جارٍ التمديد...":"تمديد ساعة"}</button><button className="btn secondary" disabled={!!busy} onClick={()=>extendCycle(2)}>{busy==="EXTEND_2H"?"جارٍ التمديد...":"تمديد ساعتين"}</button><button className="btn danger" disabled={!!busy} onClick={()=>cycleAction("CLOSE")}>{busy==="CLOSE"?"جارٍ الإغلاق...":"إغلاق الدورة"}</button></div>:null}</section>}
 

@@ -10,7 +10,7 @@ type Row={
 };
 type Report={generated_at:string;summary:{total:number;sent:number;pending:number;failed:number};rows:Row[]};
 
-const statusLabel=(s:Row["status"])=>s==="SENT"?"تم الإرسال":s==="PROCESSING"?"جارٍ الإرسال":s==="PENDING"?"معلق":s==="FAILED"?"فشل":"تم التجاوز";
+const statusLabel=(s:Row["status"])=>s==="SENT"?"أُرسلت بنجاح":s==="PROCESSING"?"جارٍ الإرسال":s==="PENDING"?"معلق":s==="FAILED"?"فشل":"تم التجاوز";
 const fmt=(v?:string|null)=>v?new Date(v).toLocaleString("ar-SA",{timeZone:"Asia/Riyadh",dateStyle:"medium",timeStyle:"short"}):"—";
 
 export default function GuardianNotificationReport(){
@@ -34,7 +34,7 @@ export default function GuardianNotificationReport(){
       const statusOk=filter==="ALL"||(filter==="SENT"&&r.status==="SENT")||(filter==="PENDING"&&["PENDING","PROCESSING"].includes(r.status))||(filter==="FAILED"&&["FAILED","SKIPPED"].includes(r.status));
       if(!statusOk)return false;
       if(!q)return true;
-      return [r.student_name,r.student_no,r.guardian_name,r.guardian_mobile,r.note_text,r.category_ar,r.meta_message_id].some(v=>String(v||"").toLowerCase().includes(q));
+      return [r.student_name,r.student_no,r.guardian_name,r.guardian_mobile,r.note_text,r.category_ar].some(v=>String(v||"").toLowerCase().includes(q));
     })
   },[data,filter,query]);
 
@@ -49,7 +49,7 @@ export default function GuardianNotificationReport(){
     </section>
 
     <section className="panel">
-      <div className="panel-title"><div><h3>سجل رسائل واتساب</h3><p>نجاح الإرسال يُثبت فقط عند الحالة SENT ووجود Meta Message ID.</p></div></div>
+      <div className="panel-title"><div><h3>سجل رسائل واتساب</h3><p>متابعة حالة إشعارات أولياء الأمور المرسلة عبر واتساب.</p></div></div>
       <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:14}}>
         <input className="input" style={{minWidth:260,flex:"1 1 300px"}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="بحث بالطالب أو ولي الأمر أو رقم الجوال أو الملاحظة"/>
         <select className="input" value={filter} onChange={e=>setFilter(e.target.value as any)} style={{minWidth:180}}>
@@ -58,7 +58,7 @@ export default function GuardianNotificationReport(){
       </div>
       <div style={{overflowX:"auto"}}>
         <table className="guardian-visitors-table">
-          <thead><tr><th>الحالة</th><th>الطالب</th><th>ولي الأمر</th><th>وقت الإرسال</th><th>الملاحظة الأصلية</th><th>نص رسالة واتساب</th><th>دليل Meta</th></tr></thead>
+          <thead><tr><th>الحالة</th><th>الطالب</th><th>ولي الأمر</th><th>وقت الإرسال</th><th>الملاحظة الأصلية</th><th>نص رسالة واتساب</th></tr></thead>
           <tbody>
             {rows.map(r=><tr key={r.id}>
               <td><b>{statusLabel(r.status)}</b><small style={{display:"block"}}>محاولات: {r.attempts}</small>{r.last_error&&<small style={{display:"block",maxWidth:220}}>{r.last_error}</small>}</td>
@@ -67,9 +67,9 @@ export default function GuardianNotificationReport(){
               <td>{r.status==="SENT"?fmt(r.sent_at):fmt(r.last_attempt_at||r.created_at)}</td>
               <td style={{minWidth:260}}><b>{r.category_ar||r.subject_ar||"ملاحظة"}</b><div>{r.note_text}</div><small>{r.note_date}</small></td>
               <td style={{minWidth:320,whiteSpace:"pre-line"}}>{r.message_text}<small style={{display:"block",marginTop:8}}>القالب: {r.template_name}</small></td>
-              <td style={{minWidth:220}}>{r.status==="SENT"&&r.meta_message_id?<><b>تم قبول الرسالة من Meta</b><small style={{display:"block",wordBreak:"break-all",direction:"ltr"}}>{r.meta_message_id}</small></>:<span>—</span>}</td>
+              
             </tr>)}
-            {!busy&&!rows.length&&<tr><td colSpan={7} style={{textAlign:"center",padding:24}}>لا توجد إشعارات مطابقة.</td></tr>}
+            {!busy&&!rows.length&&<tr><td colSpan={6} style={{textAlign:"center",padding:24}}>لا توجد إشعارات مطابقة.</td></tr>}
           </tbody>
         </table>
       </div>

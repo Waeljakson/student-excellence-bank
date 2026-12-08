@@ -103,5 +103,7 @@ BEGIN
 END
 $fn$;
 
+GRANT EXECUTE ON FUNCTION public.api_guardian_whatsapp_report() TO anonymous;
+
 NOTIFY pgrst, 'reload schema';
 SELECT pg_notify('pgrst','reload schema');

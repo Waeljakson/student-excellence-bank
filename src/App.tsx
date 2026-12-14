@@ -587,9 +587,28 @@ function DashboardView({ data, checks, schoolName, isSuperAdmin, isTeacher, onRe
   const visibleGuardianVisitors=guardianVisitFilter==="TODAY"?guardianVisitorsToday:guardianVisitors;
   const visitTime=(value:string)=>new Date(value).toLocaleString("ar-SA",{timeZone:"Asia/Riyadh",dateStyle:"medium",timeStyle:"short"});
   return <><Header title="لوحة بنك التميز الطلابي" subtitle="بيانات مباشرة وآمنة من Neon"/><main className="content">
-    <section className="hero"><div><span className="eyebrow">{schoolName}</span><h2>التميز يُرى، يُقاس، ويُكافأ.</h2><p>شيكات تميز رقمية، محافظ طلابية، ترتيب فوري، ومتابعة عادلة للفصول.</p></div><div className="point-value"><small>قيمة نقطة التميز</small><strong>{Number(data.point_value_sar).toLocaleString("ar-SA")} ر.س</strong></div></section>
+    <section className="dashboard-showcase">
+      <div className="dashboard-showcase-copy">
+        <div className="dashboard-badges"><span className="dashboard-badge">بنك التميز</span><span className="dashboard-badge soft">لوحة مباشرة</span></div>
+        <span className="eyebrow">{schoolName}</span>
+        <h2>منصة التميز الطلابي</h2>
+        <p>متابعة الإنجاز والتعزيز والمكافآت في تجربة موحدة، واضحة، وسريعة للإدارة والمعلمين.</p>
+        <div className="dashboard-showcase-pills">
+          <span>✦ تعزيز لحظي</span><span>◎ محافظ طلابية</span><span>★ ترتيب مباشر</span>
+        </div>
+      </div>
+      <div className="dashboard-showcase-side">
+        <div className="point-value premium-point"><small>قيمة نقطة التميز</small><strong>{Number(data.point_value_sar).toLocaleString("ar-SA")} ر.س</strong><span>القيمة المعتمدة داخل البنك</span></div>
+        <div className="dashboard-live-card"><i></i><div><small>حالة المنصة</small><b>متصلة وتعمل الآن</b></div></div>
+      </div>
+    </section>
     {isTeacher&&<TeacherHomeAchievementCard onOpen={onOpenTeacherStats}/>}
-    <section className="stats-grid"><Stat label="الطلاب" value={data.students}/><Stat label="نقاط اليوم" value={data.today_points}/><Stat label="شيكات هذا الشهر" value={data.month_checks}/><Stat label="طلاب حصلوا على تعزيز" value={data.reinforced_students}/></section>
+    <section className="dashboard-kpi-grid">
+      <Stat icon="👥" tone="blue" label="الطلاب" value={data.students} caption="إجمالي الطلاب المسجلين"/>
+      <Stat icon="⚡" tone="green" label="نقاط اليوم" value={data.today_points} caption="النقاط الممنوحة اليوم"/>
+      <Stat icon="▣" tone="gold" label="شيكات هذا الشهر" value={data.month_checks} caption="إجمالي شيكات التميز"/>
+      <Stat icon="★" tone="violet" label="طلاب حصلوا على تعزيز" value={data.reinforced_students} caption="طلاب تم تعزيزهم"/>
+    </section>
     {isSuperAdmin&&<section className="panel guardian-visit-panel">
       <div className="panel-title"><div><h3>متابعة أولياء الأمور</h3><p>قياس استخدام بوابة ولي الأمر منذ تفعيل العداد. العدد الأساسي يمثل أرقام الطلاب التي فُتحت بوابتهم بنجاح.</p></div><div className="guardian-visit-head-actions"><button className="mini-btn guardian-visitors-btn" type="button" onClick={()=>{setGuardianVisitFilter("ALL");setShowGuardianVisitors(true)}}>زوار بوابة ولي الأمر</button><button className="mini-btn" type="button" onClick={onRefresh}>تحديث الآن</button></div></div>
       <div className="guardian-visit-stats">
@@ -625,7 +644,7 @@ function DashboardView({ data, checks, schoolName, isSuperAdmin, isTeacher, onRe
   </main></>;
 }
 
-function Stat({label,value}:{label:string;value:number|string}) { return <article className="stat"><span>{label}</span><strong>{Number(value).toLocaleString("ar-SA")}</strong></article>; }
+function Stat({label,value,icon="◆",caption="",tone="green"}:{label:string;value:number|string;icon?:string;caption?:string;tone?:string}) { return <article className={`stat dashboard-kpi ${tone}`}><div className="dashboard-kpi-icon">{icon}</div><div className="dashboard-kpi-copy"><span>{label}</span><strong>{Number(value).toLocaleString("ar-SA")}</strong>{caption&&<small>{caption}</small>}</div><i className="dashboard-kpi-glow"/></article>; }
 function Header({title,subtitle}:{title:string;subtitle:string}) { return <header className="topbar"><div><h1>{title}</h1><p>{subtitle}</p></div><div className="header-logos"><img src={SCHOOL_LOGO}/><img src={GUIDANCE_LOGO}/></div></header>; }
 function Empty({text}:{text:string}) { return <div className="empty">{text}</div>; }
 

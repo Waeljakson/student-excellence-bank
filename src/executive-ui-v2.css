@@ -414,3 +414,184 @@ footer{
     max-height:70vh!important;
   }
 }
+
+
+/* ===== DASHBOARD GRAPHICAL V3 ===== */
+.dashboard-showcase{
+  position:relative;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(280px,.7fr);
+  gap:24px;
+  align-items:stretch;
+  min-height:260px;
+  padding:34px;
+  margin-bottom:22px;
+  border-radius:30px;
+  color:#fff;
+  background:
+    radial-gradient(circle at 14% 12%,rgba(255,224,157,.22),transparent 24%),
+    radial-gradient(circle at 86% 82%,rgba(46,211,177,.22),transparent 28%),
+    linear-gradient(135deg,#061a2e 0%,#0a3858 52%,#0b7b6a 100%);
+  box-shadow:0 28px 80px rgba(7,48,72,.24);
+  border:1px solid rgba(255,255,255,.10);
+}
+.dashboard-showcase:before{
+  content:"";
+  position:absolute;
+  width:440px;height:440px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.06);
+  left:-210px;top:-260px;
+  box-shadow:0 0 0 52px rgba(255,255,255,.018),0 0 0 102px rgba(255,255,255,.014);
+}
+.dashboard-showcase:after{
+  content:"";
+  position:absolute;
+  width:180px;height:180px;
+  border-radius:42px;
+  right:-65px;bottom:-85px;
+  transform:rotate(24deg);
+  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,0));
+}
+.dashboard-showcase-copy,.dashboard-showcase-side{position:relative;z-index:1}
+.dashboard-showcase-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.dashboard-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.dashboard-badge{
+  display:inline-flex;align-items:center;min-height:30px;
+  padding:6px 11px;border-radius:999px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.12);
+  font-size:10px;font-weight:800;color:#fff;
+}
+.dashboard-badge.soft{color:#ffe29c;background:rgba(215,170,74,.12);border-color:rgba(255,224,157,.18)}
+.dashboard-showcase .eyebrow{
+  display:inline-flex;
+  margin-bottom:8px;
+  background:rgba(255,255,255,.08)!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  color:#d9eef2;
+}
+.dashboard-showcase h2{
+  margin:0 0 10px;
+  font-size:42px;
+  line-height:1.25;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+.dashboard-showcase p{
+  margin:0;
+  max-width:720px;
+  color:#dcebf0;
+  font-size:15px;
+  line-height:1.9;
+}
+.dashboard-showcase-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.dashboard-showcase-pills span{
+  padding:8px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.08);
+  color:#eef8fa;
+  font-size:11px;
+  font-weight:700;
+}
+.dashboard-showcase-side{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  justify-content:center;
+}
+.premium-point{
+  min-width:0!important;
+  width:100%;
+  padding:24px!important;
+  border-radius:22px!important;
+  text-align:right!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.08))!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  backdrop-filter:blur(14px);
+}
+.premium-point strong{font-size:36px!important;margin:4px 0!important}
+.premium-point span{display:block;font-size:10px;color:#cfe5e8}
+.dashboard-live-card{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-radius:17px;
+  background:rgba(3,24,36,.22);
+  border:1px solid rgba(255,255,255,.08);
+}
+.dashboard-live-card i{
+  width:11px;height:11px;border-radius:50%;
+  background:#49e3b6;
+  box-shadow:0 0 0 7px rgba(73,227,182,.10),0 0 22px rgba(73,227,182,.7);
+}
+.dashboard-live-card small,.dashboard-live-card b{display:block}
+.dashboard-live-card small{font-size:9px;color:#bcd8de}
+.dashboard-live-card b{font-size:12px;color:#fff;margin-top:2px}
+
+.dashboard-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:22px;
+}
+.dashboard-kpi{
+  position:relative;
+  min-height:138px!important;
+  display:grid!important;
+  grid-template-columns:56px 1fr!important;
+  align-items:center!important;
+  gap:14px!important;
+  padding:18px!important;
+  border-radius:22px!important;
+  overflow:hidden;
+  border:1px solid rgba(129,154,172,.16)!important;
+  background:rgba(255,255,255,.95)!important;
+}
+.dashboard-kpi:before{display:none!important}
+.dashboard-kpi-icon{
+  width:56px;height:56px;border-radius:18px;
+  display:grid;place-items:center;
+  font-size:24px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.dashboard-kpi-copy{position:relative;z-index:2;min-width:0}
+.dashboard-kpi-copy span{font-size:11px!important;font-weight:700;color:#63798a!important}
+.dashboard-kpi-copy strong{font-size:31px!important;line-height:1.15;margin:4px 0!important}
+.dashboard-kpi-copy small{display:block;color:#8a99a5;font-size:9px;line-height:1.5}
+.dashboard-kpi-glow{
+  position:absolute;
+  width:110px;height:110px;border-radius:50%;
+  left:-38px;bottom:-52px;
+  opacity:.18;
+}
+.dashboard-kpi.blue .dashboard-kpi-icon{background:#e9f2ff;color:#245b9b}
+.dashboard-kpi.blue .dashboard-kpi-glow{background:#5a91d4}
+.dashboard-kpi.green .dashboard-kpi-icon{background:#e7f8f2;color:#0b8069}
+.dashboard-kpi.green .dashboard-kpi-glow{background:#28b99a}
+.dashboard-kpi.gold .dashboard-kpi-icon{background:#fff5dd;color:#a87517}
+.dashboard-kpi.gold .dashboard-kpi-glow{background:#d7aa4a}
+.dashboard-kpi.violet .dashboard-kpi-icon{background:#f1ecff;color:#7654b4}
+.dashboard-kpi.violet .dashboard-kpi-glow{background:#9673d4}
+
+@media(max-width:1100px){
+  .dashboard-showcase{grid-template-columns:1fr}
+  .dashboard-showcase-side{display:grid;grid-template-columns:1fr 1fr}
+  .dashboard-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .dashboard-showcase{padding:22px;border-radius:22px;min-height:0}
+  .dashboard-showcase h2{font-size:30px}
+  .dashboard-showcase p{font-size:12px}
+  .dashboard-showcase-side{grid-template-columns:1fr}
+  .dashboard-kpi-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .dashboard-kpi{
+    grid-template-columns:42px 1fr!important;
+    min-height:108px!important;
+    padding:12px!important;
+    border-radius:16px!important;
+  }
+  .dashboard-kpi-icon{width:42px;height:42px;border-radius:13px;font-size:18px}
+  .dashboard-kpi-copy strong{font-size:23px!important}
+  .dashboard-kpi-copy small{display:none}
+}

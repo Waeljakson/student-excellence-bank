@@ -191,8 +191,10 @@ export default function StudentEvaluationReports({
       .slice(0, 150);
   }, [students, newQ]);
 
-  const pendingRequests = requests.filter((r) => !r.responded_at);
-  const completedRequests = requests.filter((r) => !!r.responded_at);
+  const newStudentRequests = requests.filter((r) => r.report_no?.startsWith("EV-NEW-"));
+  const pendingRequests = newStudentRequests.filter((r) => !r.responded_at);
+  const completedRequests = newStudentRequests.filter((r) => !!r.responded_at);
+  const newStudentReports = reports.filter((r) => r.report_no?.startsWith("EV-NEW-"));
 
   async function loadRequests() {
     if (!isTeacher) return;
@@ -518,7 +520,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
           )}
           {canAdmin && (
             <button className={tab === "REPORTS" ? "active" : ""} onClick={() => setTab("REPORTS")}>
-              جدول التقارير
+              تقارير الطلاب الجدد
             </button>
           )}
         </section>
@@ -861,18 +863,18 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             <div className="panel-title">
               <div>
                 <h3>جدول التقارير المحفوظة</h3>
-                <p>جميع طلبات التقييم محفوظة هنا مع حالة اكتمال ردود المعلمين.</p>
+                <p>يعرض هذا الجدول تقارير الطلاب الجدد فقط، بدون أي تقارير سابقة أو طلاب آخرين.</p>
               </div>
-              <span className="counter">{reports.length}</span>
+              <span className="counter">{newStudentReports.length}</span>
             </div>
-            {reports.length ? (
+            {newStudentReports.length ? (
               <div className="table-wrap">
                 <table className="evaluation-reports-table">
                   <thead>
                     <tr><th>رقم التقرير</th><th>الطالب</th><th>الفصل</th><th>التقييمات</th><th>الحالة</th><th>التاريخ</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {reports.map((report) => (
+                    {newStudentReports.map((report) => (
                       <tr key={report.id}>
                         <td><b>{report.report_no}</b></td>
                         <td>{report.student_name}<small>{report.student_no}</small></td>

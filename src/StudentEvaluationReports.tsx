@@ -155,7 +155,7 @@ export default function StudentEvaluationReports({
   const canGuidance = roles.includes("GUIDANCE_COUNSELOR") || roles.includes("SUPER_ADMIN");
   const canAdmin = canVice || canGuidance;
 
-  const [tab, setTab] = useState<"NEW" | "REQUESTS" | "REPORTS" | "NEW_STUDENTS">(
+  const [tab, setTab] = useState<"NEW" | "REQUESTS" | "REQUESTS_GENERAL" | "REPORTS" | "NEW_STUDENTS">(
     isTeacher && !canAdmin ? "REQUESTS" : canVice ? "NEW" : "REPORTS",
   );
   const [requests, setRequests] = useState<TeacherRequest[]>([]);
@@ -193,9 +193,13 @@ export default function StudentEvaluationReports({
   }, [students, newQ]);
 
   const newStudentRequests = requests.filter((r) => r.report_no?.startsWith("EV-NEW-"));
+  const generalRequests = requests.filter((r) => !r.report_no?.startsWith("EV-NEW-"));
   const pendingRequests = newStudentRequests.filter((r) => !r.responded_at);
   const completedRequests = newStudentRequests.filter((r) => !!r.responded_at);
+  const pendingGeneralRequests = generalRequests.filter((r) => !r.responded_at);
+  const completedGeneralRequests = generalRequests.filter((r) => !!r.responded_at);
   const newStudentReports = reports.filter((r) => r.report_no?.startsWith("EV-NEW-"));
+  const generalReports = reports.filter((r) => !r.report_no?.startsWith("EV-NEW-"));
   const filteredNewStudents = newStudents.filter((row) => {
     if (newStudentStageFilter === "MIDDLE") return row.grade_name.includes("المتوسط");
     if (newStudentStageFilter === "SECONDARY") return row.grade_name.includes("الثانوي");
@@ -518,18 +522,23 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             </button>
           )}
           {isTeacher && (
+            <button className={tab === "REQUESTS_GENERAL" ? "active" : ""} onClick={() => setTab("REQUESTS_GENERAL")}>
+              طلبات التقييم {pendingGeneralRequests.length > 0 && <span>{pendingGeneralRequests.length}</span>}
+            </button>
+          )}
+          {isTeacher && (
             <button className={tab === "REQUESTS" ? "active" : ""} onClick={() => setTab("REQUESTS")}>
               تقرير الطلاب الجدد {pendingRequests.length > 0 && <span>{pendingRequests.length}</span>}
             </button>
           )}
           {canAdmin && (
-            <button className={tab === "NEW_STUDENTS" ? "active" : ""} onClick={() => { setTab("NEW_STUDENTS"); void loadNewStudents(); }}>
-              تقرير الطلاب الجدد
+            <button className={tab === "REPORTS" ? "active" : ""} onClick={() => setTab("REPORTS")}>
+              تقارير تقييم الطلاب
             </button>
           )}
           {canAdmin && (
-            <button className={tab === "REPORTS" ? "active" : ""} onClick={() => setTab("REPORTS")}>
-              تقارير الطلاب الجدد
+            <button className={tab === "NEW_STUDENTS" ? "active" : ""} onClick={() => { setTab("NEW_STUDENTS"); void loadNewStudents(); }}>
+              تقرير الطلاب الجدد
             </button>
           )}
         </section>
@@ -647,6 +656,60 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                 </table>
               </div>
             </section>
+          </section>
+        )}
+
+        {tab === "REQUESTS_GENERAL" && isTeacher && (
+          <section className="evaluation-request-list">
+            <div className="evaluation-section-title">
+              <h3>طلبات تقييم الطلاب</h3>
+              <span>{pendingGeneralRequests.length}</span>
+            </div>
+            {pendingGeneralRequests.length ? (
+              pendingGeneralRequests.map((request) => {
+                const draft = drafts[request.response_id] || { academic: "", behavior: "", notes: "" };
+                return (
+                  <article className="panel evaluation-request" key={request.response_id}>
+                    <div className="evaluation-request-head">
+                      <div><b>{request.student_name}</b><span>{request.grade_name} / فصل {request.class_name} — {subjectLabel(request.subject_ar)}</span></div>
+                      <small>{fmt(request.requested_at)}</small>
+                    </div>
+                    <div className="evaluation-request-message">{request.message_ar}</div>
+                    <div className="evaluation-rating-grid">
+                      <label>التقييم التحصيلي
+                        <select value={draft.academic} onChange={(e)=>setDrafts((prev)=>({...prev,[request.response_id]:{...draft,academic:e.target.value as Rating|""}}))}>
+                          <option value="">اختر</option>{ratings.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+                        </select>
+                      </label>
+                      <label>التقييم السلوكي
+                        <select value={draft.behavior} onChange={(e)=>setDrafts((prev)=>({...prev,[request.response_id]:{...draft,behavior:e.target.value as Rating|""}}))}>
+                          <option value="">اختر</option>{ratings.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    <label>ملاحظات
+                      <textarea rows={3} value={draft.notes} onChange={(e)=>setDrafts((prev)=>({...prev,[request.response_id]:{...draft,notes:e.target.value}}))}/>
+                    </label>
+                    <button className="btn primary" onClick={()=>submitRequest(request)} disabled={busy===request.response_id}>
+                      {busy===request.response_id?"جارٍ الحفظ...":"حفظ التقييم"}
+                    </button>
+                  </article>
+                );
+              })
+            ) : <div className="panel empty">لا توجد طلبات تقييم عادية معلقة عليك.</div>}
+            {completedGeneralRequests.length>0 && (
+              <>
+                <div className="evaluation-section-title done"><h3>تقييمات أرسلتها سابقًا</h3><span>{completedGeneralRequests.length}</span></div>
+                <div className="panel table-wrap">
+                  <table className="evaluation-history">
+                    <thead><tr><th>الطالب</th><th>الفصل</th><th>المادة</th><th>تحصيليًا</th><th>سلوكيًا</th><th>تاريخ الرد</th></tr></thead>
+                    <tbody>{completedGeneralRequests.map((request)=>(
+                      <tr key={request.response_id}><td>{request.student_name}</td><td>{request.grade_name} / {request.class_name}</td><td>{subjectLabel(request.subject_ar)}</td><td>{ratingLabel(request.academic_rating)}</td><td>{ratingLabel(request.behavior_rating)}</td><td>{fmt(request.responded_at)}</td></tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </section>
         )}
 
@@ -877,18 +940,18 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             <div className="panel-title">
               <div>
                 <h3>جدول التقارير المحفوظة</h3>
-                <p>يعرض هذا الجدول تقارير الطلاب الجدد فقط، بدون أي تقارير سابقة أو طلاب آخرين.</p>
+                <p>يعرض هذا الجدول تقارير التقييم العادية للطلاب، منفصلة عن تقرير الطلاب الجدد.</p>
               </div>
-              <span className="counter">{newStudentReports.length}</span>
+              <span className="counter">{generalReports.length}</span>
             </div>
-            {newStudentReports.length ? (
+            {generalReports.length ? (
               <div className="table-wrap">
                 <table className="evaluation-reports-table">
                   <thead>
                     <tr><th>رقم التقرير</th><th>الطالب</th><th>الفصل</th><th>التقييمات</th><th>الحالة</th><th>التاريخ</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {newStudentReports.map((report) => (
+                    {generalReports.map((report) => (
                       <tr key={report.id}>
                         <td><b>{report.report_no}</b></td>
                         <td>{report.student_name}<small>{report.student_no}</small></td>

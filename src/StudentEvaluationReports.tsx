@@ -374,6 +374,93 @@ export default function StudentEvaluationReports({
     win.document.close();
   }
 
+  async function printNewStudentsDetailedEvaluations() {
+    const win = window.open("", "_blank", "width=1200,height=900");
+    if (!win) {
+      window.alert("اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+      return;
+    }
+
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جاري إعداد التقرير</title></head><body style="font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl;padding:30px"><h3>جارٍ إعداد تقرير تقييمات الطلاب الجدد...</h3></body></html>`);
+    win.document.close();
+
+    try {
+      const targets = filteredNewStudents.filter((row) => !!row.report_id);
+      const details = await Promise.all(
+        targets.map((row) => rpc<ReportDetail>("api_student_evaluation_report", { p_report_id: row.report_id! })),
+      );
+
+      const excluded = /(شريعة|اسلاميات|إسلاميات|أصول دين|تربية بدنية|بدنية|مهارات رقمية|ملاحظة إضافية|اجتماعيات)/i;
+      const studentBlocks = details.map((report, index) => {
+        const validResponses = report.responses.filter((response) => !excluded.test(response.subject_ar || ""));
+        const rows = validResponses.map((response) => `<tr>
+          <td>${esc(subjectLabel(response.subject_ar))}</td>
+          <td>${esc(response.teacher_name)}</td>
+          <td>${esc(ratingLabel(response.academic_rating))}</td>
+          <td>${esc(ratingLabel(response.behavior_rating))}</td>
+          <td>${esc(response.notes || "—")}</td>
+          <td>${response.responded_at ? "تم التقييم" : "بانتظار الرد"}</td>
+        </tr>`).join("");
+
+        return `<section class="student-report">
+          <div class="student-head">
+            <div><span>م</span><b>${index + 1}</b></div>
+            <div><span>الطالب</span><b>${esc(report.student_name)}</b><small>${esc(report.student_no)}</small></div>
+            <div><span>الصف / الفصل</span><b>${esc(report.grade_name)} / ${esc(report.class_name)}</b></div>
+            <div><span>حالة التقرير</span><b>${esc(statusLabel(report.status))}</b></div>
+          </div>
+          <table>
+            <thead><tr><th>المادة</th><th>المعلم</th><th>تحصيليًا</th><th>سلوكيًا</th><th>الملاحظات</th><th>الحالة</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6">لا توجد تقييمات متاحة لهذا الطالب.</td></tr>'}</tbody>
+          </table>
+        </section>`;
+      }).join("");
+
+      win.document.open();
+      win.document.write(`<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقييمات الطلاب الجدد - ${esc(newStudentStageLabel)}</title>
+<style>
+@page{size:A4 landscape;margin:9mm}
+*{box-sizing:border-box}
+body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#17212b;direction:rtl;margin:0;background:#fff}
+.report-header{text-align:center;margin-bottom:16px}
+.report-header h1{margin:0;color:#0b3a65;font-size:22px}
+.report-header p{margin:5px 0 0;font-size:12px;font-weight:700}
+.student-report{margin:0 0 18px;page-break-inside:avoid}
+.student-head{display:grid;grid-template-columns:60px 2fr 1fr 1fr;border:1px solid #9aa8b2;border-bottom:0;background:#f5f8fa}
+.student-head>div{padding:8px;border-left:1px solid #c2ccd3}
+.student-head>div:last-child{border-left:0}
+.student-head span,.student-head small{display:block;font-size:9px;color:#697b88}
+.student-head b{display:block;margin-top:2px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:9px}
+th,td{border:1px solid #aab5bc;padding:6px;text-align:right;vertical-align:top}
+th{background:#eaf2e1;color:#173b2d}
+.print-actions{margin:12px 0;text-align:left}
+.print-actions button{padding:8px 14px;font-family:inherit;font-weight:700}
+@media print{.print-actions{display:none}.student-report{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="report-header">
+  <h1>تقرير تقييمات الطلاب الجدد</h1>
+  <p>${esc(schoolName)} — العام الدراسي 1448هـ — ${esc(newStudentStageLabel)}</p>
+  <p>عدد الطلاب: ${targets.length}</p>
+</div>
+${studentBlocks}
+<div class="print-actions"><button onclick="window.print()">طباعة التقرير</button></div>
+</body></html>`);
+      win.document.close();
+    } catch (error) {
+      win.document.open();
+      win.document.write(`<html lang="ar" dir="rtl"><body style="font-family:Cairo,Tahoma,Arial,sans-serif;padding:30px"><h3>تعذر إعداد التقرير التفصيلي.</h3><p>${esc(niceError(error))}</p></body></html>`);
+      win.document.close();
+    }
+  }
+
   async function submitRequest(request: TeacherRequest) {
     const draft = drafts[request.response_id];
     if (!draft?.academic || !draft?.behavior) {
@@ -617,7 +704,10 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             <section className="panel new-student-summary">
               <div className="panel-title">
                 <div><h3>التقرير الموحد للطلاب الجدد</h3><p>العام الدراسي 1448هـ — يتحدث تلقائيًا من تقييمات المعلمين.</p></div>
-                <button type="button" className="btn ghost" onClick={printNewStudentsReport}>طباعة التقرير الموحد</button>
+                <div className="new-student-print-actions">
+                  <button type="button" className="btn ghost" onClick={printNewStudentsReport}>طباعة التقرير الموحد</button>
+                  <button type="button" className="btn primary" onClick={printNewStudentsDetailedEvaluations}>طباعة التقييمات التفصيلية</button>
+                </div>
               </div>
               <div className="new-student-stage-filter" role="group" aria-label="تصفية المرحلة">
                 <button type="button" className={newStudentStageFilter==="ALL"?"active":""} onClick={()=>setNewStudentStageFilter("ALL")}>الكل</button>

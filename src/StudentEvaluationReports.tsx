@@ -178,6 +178,7 @@ export default function StudentEvaluationReports({
     "يونس سفر هادي القحطاني",
   ];
   const [unresolvedMatches, setUnresolvedMatches] = useState<Record<string,string>>({});
+  const [resolvedUncertainNames, setResolvedUncertainNames] = useState<string[]>([]);
 
   const filteredStudents = useMemo(() => {
     const term = q.trim();
@@ -294,6 +295,7 @@ export default function StudentEvaluationReports({
       );
       setMsg(`تم اعتماد المطابقة للاسم ${sourceName} وإرسال طلب التقييم إلى ${result.teacher_count} معلم/معلمين.`);
       setUnresolvedMatches((prev) => ({ ...prev, [sourceName]: "" }));
+      setResolvedUncertainNames((prev) => prev.includes(sourceName) ? prev : [...prev, sourceName]);
       await Promise.all([loadNewStudents(), loadReports()]);
     } catch (error) {
       setMsg(niceError(error));
@@ -629,7 +631,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                 </div>
               </div>
               <div className="unresolved-new-student-list">
-                {unresolvedNewStudents.map((sourceName) => (
+                {unresolvedNewStudents.filter((sourceName) => !resolvedUncertainNames.includes(sourceName)).map((sourceName) => (
                   <div className="unresolved-new-student-row" key={sourceName}>
                     <div>
                       <small>الاسم في التقرير الأصلي</small>
@@ -657,6 +659,9 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                   </div>
                 ))}
               </div>
+              {unresolvedNewStudents.filter((sourceName) => !resolvedUncertainNames.includes(sourceName)).length === 0 && (
+                <div className="notice">تم اعتماد جميع الأسماء غير المحسومة وإرسال طلبات التقييم الخاصة بها.</div>
+              )}
             </section>
 
             <section className="panel new-student-summary">

@@ -51,6 +51,26 @@ type ReportRow = {
   pending_count: number;
 };
 
+type NewStudentRow = {
+  cohort_id: string;
+  academic_year: string;
+  student_id: string;
+  student_no: string;
+  student_name: string;
+  grade_name: string;
+  class_name: string;
+  report_id?: string | null;
+  report_no?: string | null;
+  status: string;
+  requested_at?: string | null;
+  teacher_count: number;
+  responded_count: number;
+  pending_count: number;
+  academic_rating?: Rating | null;
+  behavior_rating?: Rating | null;
+  notes_summary?: string | null;
+};
+
 type ReportResponse = {
   id: string;
   teacher_user_id: string;
@@ -135,11 +155,14 @@ export default function StudentEvaluationReports({
   const canGuidance = roles.includes("GUIDANCE_COUNSELOR") || roles.includes("SUPER_ADMIN");
   const canAdmin = canVice || canGuidance;
 
-  const [tab, setTab] = useState<"NEW" | "REQUESTS" | "REPORTS">(
+  const [tab, setTab] = useState<"NEW" | "REQUESTS" | "REPORTS" | "NEW_STUDENTS">(
     isTeacher && !canAdmin ? "REQUESTS" : canVice ? "NEW" : "REPORTS",
   );
   const [requests, setRequests] = useState<TeacherRequest[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
+  const [newStudents, setNewStudents] = useState<NewStudentRow[]>([]);
+  const [newStudentId, setNewStudentId] = useState("");
+  const [newQ, setNewQ] = useState("");
   const [detail, setDetail] = useState<ReportDetail | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState("");
@@ -159,6 +182,13 @@ export default function StudentEvaluationReports({
       )
       .slice(0, 150);
   }, [students, q]);
+
+  const newFilteredStudents = useMemo(() => {
+    const term = newQ.trim();
+    return students
+      .filter((s) => !term || `${s.name} ${s.student_no} ${s.grade_name} ${s.class_name}`.includes(term))
+      .slice(0, 150);
+  }, [students, newQ]);
 
   const pendingRequests = requests.filter((r) => !r.responded_at);
   const completedRequests = requests.filter((r) => !!r.responded_at);
@@ -200,9 +230,22 @@ export default function StudentEvaluationReports({
     }
   }
 
+  async function loadNewStudents() {
+    if (!canAdmin) return;
+    try {
+      const data = await rpc<NewStudentRow[]>("api_new_student_evaluation_report", {
+        p_academic_year: "1448",
+      });
+      setNewStudents(Array.isArray(data) ? data : []);
+    } catch (error) {
+      setMsg(niceError(error));
+    }
+  }
+
   useEffect(() => {
     void loadRequests();
     void loadReports();
+    void loadNewStudents();
   }, []);
 
   async function createReport(event: FormEvent) {
@@ -227,6 +270,54 @@ export default function StudentEvaluationReports({
     } finally {
       setBusy("");
     }
+  }
+
+  async function createNewStudentReport(event: FormEvent) {
+    event.preventDefault();
+    if (!newStudentId) return;
+    setBusy("create-new-student");
+    setMsg("");
+    try {
+      const result = await rpc<{ report_no: string; teacher_count: number }>(
+        "api_create_new_student_evaluation_report",
+        { p_student_id: newStudentId, p_academic_year: "1448" },
+      );
+      setMsg(`تم إضافة الطالب إلى تقرير الطلاب الجدد وإنشاء ${result.report_no} وإرسال طلب التقييم إلى ${result.teacher_count} معلم/معلمين.`);
+      setNewStudentId("");
+      setNewQ("");
+      await Promise.all([loadNewStudents(), loadReports()]);
+    } catch (error) {
+      setMsg(niceError(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function printNewStudentsReport() {
+    const win = window.open("", "_blank", "width=1200,height=850");
+    if (!win) {
+      window.alert("اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+      return;
+    }
+    const rows = newStudents.map((r, index) => `<tr>
+      <td>${index + 1}</td>
+      <td><b>${esc(r.student_name)}</b><br><small>${esc(r.student_no)}</small></td>
+      <td>${esc(r.grade_name)}</td>
+      <td>${esc(r.class_name)}</td>
+      <td>${esc(ratingLabel(r.academic_rating))}</td>
+      <td>${esc(ratingLabel(r.behavior_rating))}</td>
+      <td>${r.responded_count}/${r.teacher_count}</td>
+      <td>${esc(r.notes_summary || "—")}</td>
+    </tr>`).join("");
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الطلاب الجدد</title><style>
+      @page{size:A4 landscape;margin:10mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#111;direction:rtl}h1{text-align:center;color:#0b3a65;margin-bottom:4px}.sub{text-align:center;margin-bottom:16px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #777;padding:7px;text-align:right;vertical-align:top}th{background:#eaf2e1;color:#173b2d}.notes{margin-top:14px;border:1px solid #777;min-height:80px;padding:10px}.screen{text-align:left;margin:12px 0}@media print{.screen{display:none}}</style></head><body>
+      <h1>تقرير عن الطلاب المستجدين للعام الدراسي 1448هـ</h1><div class="sub">${esc(schoolName)} — الحالة السلوكية والتحصيلية</div>
+      <table><thead><tr><th>م</th><th>اسم الطالب</th><th>الصف</th><th>الفصل</th><th>تحصيليًا</th><th>سلوكيًا</th><th>ردود المعلمين</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="notes"><b>مرئيات وتوصيات المتابعة</b><br><br></div>
+      <div class="screen"><button onclick="window.print()">طباعة التقرير</button></div>
+      </body></html>`);
+    win.document.close();
   }
 
   async function submitRequest(request: TeacherRequest) {
@@ -381,6 +472,11 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             </button>
           )}
           {canAdmin && (
+            <button className={tab === "NEW_STUDENTS" ? "active" : ""} onClick={() => { setTab("NEW_STUDENTS"); void loadNewStudents(); }}>
+              تقرير الطلاب الجدد
+            </button>
+          )}
+          {canAdmin && (
             <button className={tab === "REPORTS" ? "active" : ""} onClick={() => setTab("REPORTS")}>
               جدول التقارير
             </button>
@@ -422,6 +518,69 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
               {busy === "create" ? "جارٍ إرسال الطلبات..." : "إرسال طلب التقييم"}
             </button>
           </form>
+        )}
+
+        {tab === "NEW_STUDENTS" && canAdmin && (
+          <section className="new-students-evaluation">
+            <form className="panel evaluation-new new-student-request" onSubmit={createNewStudentReport}>
+              <div className="panel-title">
+                <div>
+                  <h3>إضافة طالب جديد وإرسال طلب التقييم</h3>
+                  <p>عند الإرسال يُضاف الطالب تلقائيًا إلى تقرير الطلاب الجدد، وتدخل ردود المعلمين في التقرير فور حفظها.</p>
+                </div>
+              </div>
+              <div className="evaluation-select-grid">
+                <label>
+                  بحث عن الطالب
+                  <input value={newQ} onChange={(e) => setNewQ(e.target.value)} placeholder="الاسم أو رقم الطالب أو الصف" />
+                </label>
+                <label>
+                  الطالب
+                  <select required value={newStudentId} onChange={(e) => setNewStudentId(e.target.value)}>
+                    <option value="">اختر الطالب الجديد</option>
+                    {newFilteredStudents.map((student) => (
+                      <option key={student.id} value={student.id}>{student.name} — {student.grade_name} / فصل {student.class_name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <button className="btn primary" disabled={busy === "create-new-student"}>
+                {busy === "create-new-student" ? "جارٍ إنشاء الطلب..." : "إضافة وإرسال طلب التقييم"}
+              </button>
+            </form>
+
+            <section className="panel new-student-summary">
+              <div className="panel-title">
+                <div><h3>التقرير الموحد للطلاب الجدد</h3><p>العام الدراسي 1448هـ — يتحدث تلقائيًا من تقييمات المعلمين.</p></div>
+                <button type="button" className="btn ghost" onClick={printNewStudentsReport}>طباعة التقرير الموحد</button>
+              </div>
+              <div className="new-student-kpis">
+                <div><small>إجمالي الطلاب</small><strong>{newStudents.length}</strong></div>
+                <div><small>اكتمل تقييمهم</small><strong>{newStudents.filter(r => r.status === "READY" || r.status === "COMPLETED").length}</strong></div>
+                <div><small>قيد التقييم</small><strong>{newStudents.filter(r => r.status === "PENDING" || r.status === "IN_PROGRESS").length}</strong></div>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>الطالب</th><th>الصف / الفصل</th><th>تحصيليًا</th><th>سلوكيًا</th><th>ردود المعلمين</th><th>الحالة</th><th>ملاحظات</th><th></th></tr></thead>
+                  <tbody>
+                    {newStudents.map((row) => (
+                      <tr key={row.cohort_id}>
+                        <td><b>{row.student_name}</b><br/><small>{row.student_no}</small></td>
+                        <td>{row.grade_name} / {row.class_name}</td>
+                        <td><span className="new-student-rating">{ratingLabel(row.academic_rating)}</span></td>
+                        <td><span className="new-student-rating">{ratingLabel(row.behavior_rating)}</span></td>
+                        <td>{row.responded_count} / {row.teacher_count}</td>
+                        <td>{statusLabel(row.status)}</td>
+                        <td className="new-student-notes">{row.notes_summary || "—"}</td>
+                        <td>{row.report_id && <button type="button" className="mini-btn" onClick={() => openReport(row.report_id!)}>التفاصيل</button>}</td>
+                      </tr>
+                    ))}
+                    {!newStudents.length && <tr><td colSpan={8} className="empty">لم تتم إضافة طلاب جدد إلى التقرير حتى الآن.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
         )}
 
         {tab === "REQUESTS" && isTeacher && (

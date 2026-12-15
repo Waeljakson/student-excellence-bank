@@ -57,3 +57,20 @@
   .evaluation-edit-actions{display:grid;grid-template-columns:1fr}
   .evaluation-edit-actions .btn{width:100%;min-width:0}
 }
+
+.new-student-stage-filter{
+  display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;
+  padding:5px;border:1px solid #dfe8ec;border-radius:14px;background:#edf3f5;
+  width:max-content;max-width:100%
+}
+.new-student-stage-filter button{
+  border:0;background:transparent;color:#536779;font-family:inherit;font-weight:800;
+  padding:8px 14px;border-radius:10px;min-width:92px
+}
+.new-student-stage-filter button.active{
+  background:#fff;color:#0b6d5b;box-shadow:0 5px 16px rgba(18,58,74,.08)
+}
+@media(max-width:760px){
+  .new-student-stage-filter{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .new-student-stage-filter button{min-width:0;padding:8px 6px;font-size:10px}
+}

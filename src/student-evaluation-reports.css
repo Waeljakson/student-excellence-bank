@@ -74,3 +74,9 @@
   .new-student-stage-filter{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
   .new-student-stage-filter button{min-width:0;padding:8px 6px;font-size:10px}
 }
+
+.new-student-print-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){
+  .new-student-print-actions{display:grid;grid-template-columns:1fr;width:100%}
+  .new-student-print-actions .btn{width:100%}
+}

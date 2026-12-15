@@ -306,6 +306,10 @@ startxref
           <td>${wO(e.notes||`—`)}</td>
           <td>${e.responded_at?`تم التقييم`:`بانتظار الرد`}</td>
         </tr>`).join(``);return`<section class="student-report">
+          <div class="student-title">
+            <h2>تقرير تقييم الطالب الجديد</h2>
+            <div class="student-index">الطالب ${t+1} من ${r.length}</div>
+          </div>
           <div class="student-head">
             <div><span>م</span><b>${t+1}</b></div>
             <div><span>الطالب</span><b>${wO(e.student_name)}</b><small>${wO(e.student_no)}</small></div>
@@ -316,6 +320,11 @@ startxref
             <thead><tr><th>المادة</th><th>المعلم</th><th>تحصيليًا</th><th>سلوكيًا</th><th>الملاحظات</th><th>الحالة</th></tr></thead>
             <tbody>${n||`<tr><td colspan="6">لا توجد تقييمات متاحة لهذا الطالب.</td></tr>`}</tbody>
           </table>
+          <div class="followup-box"><b>مرئيات وتوصيات المتابعة</b><div class="followup-space"></div></div>
+          <div class="signatures">
+            <div>الموجه الطلابي<br><br>............................</div>
+            <div>وكيل المدرسة<br><br>............................</div>
+          </div>
         </section>`}).join(``);e.document.open(),e.document.write(`<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -328,7 +337,11 @@ body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#17212b;direction:rtl;margi
 .report-header{text-align:center;margin-bottom:16px}
 .report-header h1{margin:0;color:#0b3a65;font-size:22px}
 .report-header p{margin:5px 0 0;font-size:12px;font-weight:700}
-.student-report{margin:0 0 18px;page-break-inside:avoid}
+.student-report{margin:0;page-break-after:always;break-after:page;page-break-inside:avoid;min-height:175mm;padding:2mm 0}
+.student-report:last-child{page-break-after:auto;break-after:auto}
+.student-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;border-bottom:2px solid #0b3a65;padding-bottom:6px}
+.student-title h2{margin:0;color:#0b3a65;font-size:16px}
+.student-index{font-size:10px;font-weight:700;color:#526776}
 .student-head{display:grid;grid-template-columns:60px 2fr 1fr 1fr;border:1px solid #9aa8b2;border-bottom:0;background:#f5f8fa}
 .student-head>div{padding:8px;border-left:1px solid #c2ccd3}
 .student-head>div:last-child{border-left:0}
@@ -337,9 +350,12 @@ body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#17212b;direction:rtl;margi
 table{width:100%;border-collapse:collapse;font-size:9px}
 th,td{border:1px solid #aab5bc;padding:6px;text-align:right;vertical-align:top}
 th{background:#eaf2e1;color:#173b2d}
+.followup-box{margin-top:12px;border:1px solid #aab5bc;padding:8px;font-size:10px}
+.followup-space{height:34px}
+.signatures{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:18px;text-align:center;font-size:10px;font-weight:700}
 .print-actions{margin:12px 0;text-align:left}
 .print-actions button{padding:8px 14px;font-family:inherit;font-weight:700}
-@media print{.print-actions{display:none}.student-report{page-break-inside:avoid}}
+@media print{.print-actions{display:none}.student-report{page-break-after:always;break-after:page;page-break-inside:avoid}.student-report:last-child{page-break-after:auto;break-after:auto}}
 </style>
 </head>
 <body>

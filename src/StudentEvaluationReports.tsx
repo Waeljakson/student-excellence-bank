@@ -505,7 +505,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
           )}
           {isTeacher && (
             <button className={tab === "REQUESTS" ? "active" : ""} onClick={() => setTab("REQUESTS")}>
-              طلبات التقييم {pendingRequests.length > 0 && <span>{pendingRequests.length}</span>}
+              تقرير الطلاب الجدد {pendingRequests.length > 0 && <span>{pendingRequests.length}</span>}
             </button>
           )}
           {canAdmin && (
@@ -634,7 +634,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
         {tab === "REQUESTS" && isTeacher && (
           <section className="evaluation-request-list">
             <div className="evaluation-section-title">
-              <h3>طلبات تحتاج تقييمك</h3>
+              <h3>تقرير الطلاب الجدد — تقييمات تحتاج ردك</h3>
               <span>{pendingRequests.length}</span>
             </div>
 
@@ -726,7 +726,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
             {completedRequests.length > 0 && (
               <>
                 <div className="evaluation-section-title done">
-                  <h3>تقييمات أرسلتها سابقًا</h3>
+                  <h3>تقييمات الطلاب الجدد التي أرسلتها سابقًا</h3>
                   <span>{completedRequests.length}</span>
                 </div>
                 <div className="panel table-wrap">

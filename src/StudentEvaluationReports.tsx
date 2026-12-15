@@ -171,14 +171,6 @@ export default function StudentEvaluationReports({
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [viceOpinion, setViceOpinion] = useState("");
   const [guidanceOpinion, setGuidanceOpinion] = useState("");
-  const unresolvedNewStudents = [
-    "زياد سعيد القحطاني",
-    "عبداالله محمد الغريري",
-    "مشعل عبدالوهاب القحطاني",
-    "يونس سفر هادي القحطاني",
-  ];
-  const [unresolvedMatches, setUnresolvedMatches] = useState<Record<string,string>>({});
-  const [resolvedUncertainNames, setResolvedUncertainNames] = useState<string[]>([]);
 
   const filteredStudents = useMemo(() => {
     const term = q.trim();
@@ -250,23 +242,11 @@ export default function StudentEvaluationReports({
     }
   }
 
-  async function loadResolvedUncertainNames() {
-    if (!canAdmin) return;
-    try {
-      const data = await rpc<Array<{source_name:string}>>("api_new_student_name_resolutions", {
-        p_academic_year: "1448",
-      });
-      setResolvedUncertainNames(Array.isArray(data) ? data.map((x) => x.source_name) : []);
-    } catch (error) {
-      setMsg(niceError(error));
-    }
-  }
 
   useEffect(() => {
     void loadRequests();
     void loadReports();
     void loadNewStudents();
-    void loadResolvedUncertainNames();
   }, []);
 
   async function createReport(event: FormEvent) {
@@ -286,34 +266,6 @@ export default function StudentEvaluationReports({
       setQ("");
       await loadReports();
       setTab("REPORTS");
-    } catch (error) {
-      setMsg(niceError(error));
-    } finally {
-      setBusy("");
-    }
-  }
-
-  async function confirmUnresolvedStudent(sourceName: string) {
-    const studentId = unresolvedMatches[sourceName];
-    if (!studentId) {
-      setMsg(`اختر الطالب الصحيح أولًا للاسم: ${sourceName}`);
-      return;
-    }
-    setBusy(`unresolved:${sourceName}`);
-    setMsg("");
-    try {
-      const result = await rpc<{ report_no: string; teacher_count: number }>(
-        "api_create_new_student_evaluation_report",
-        { p_student_id: studentId, p_academic_year: "1448" },
-      );
-      await rpc("api_resolve_new_student_name", {
-        p_source_name: sourceName,
-        p_student_id: studentId,
-        p_academic_year: "1448",
-      });
-      setMsg(`تم اعتماد المطابقة للاسم ${sourceName} وإرسال طلب التقييم إلى ${result.teacher_count} معلم/معلمين.`);
-      setUnresolvedMatches((prev) => ({ ...prev, [sourceName]: "" }));
-      await Promise.all([loadNewStudents(), loadReports(), loadResolvedUncertainNames()]);
     } catch (error) {
       setMsg(niceError(error));
     } finally {
@@ -639,47 +591,6 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                 </button>
               </div>
             </form>
-
-            <section className="panel unresolved-new-students">
-              <div className="panel-title">
-                <div>
-                  <h3>أسماء تحتاج تأكيد المطابقة</h3>
-                  <p>هذه الأسماء الأربعة لم تكن مطابقتها مؤكدة 100% مع قاعدة بيانات بنك التميز. اختر الطالب الصحيح لكل اسم ثم اعتمد الإرسال.</p>
-                </div>
-              </div>
-              <div className="unresolved-new-student-list">
-                {unresolvedNewStudents.filter((sourceName) => !resolvedUncertainNames.includes(sourceName)).map((sourceName) => (
-                  <div className="unresolved-new-student-row" key={sourceName}>
-                    <div>
-                      <small>الاسم في التقرير الأصلي</small>
-                      <b>{sourceName}</b>
-                    </div>
-                    <select
-                      value={unresolvedMatches[sourceName] || ""}
-                      onChange={(e) => setUnresolvedMatches((prev) => ({ ...prev, [sourceName]: e.target.value }))}
-                    >
-                      <option value="">اختر الطالب الصحيح من بنك التميز</option>
-                      {students.map((student) => (
-                        <option key={student.id} value={student.id}>
-                          {student.name} — {student.student_no} — {student.grade_name} / فصل {student.class_name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="btn primary"
-                      disabled={!unresolvedMatches[sourceName] || busy === `unresolved:${sourceName}`}
-                      onClick={() => confirmUnresolvedStudent(sourceName)}
-                    >
-                      {busy === `unresolved:${sourceName}` ? "جارٍ الاعتماد..." : "اعتماد وإرسال التقييم"}
-                    </button>
-                  </div>
-                ))}
-              </div>
-              {unresolvedNewStudents.filter((sourceName) => !resolvedUncertainNames.includes(sourceName)).length === 0 && (
-                <div className="notice">تم اعتماد جميع الأسماء غير المحسومة وإرسال طلبات التقييم الخاصة بها.</div>
-              )}
-            </section>
 
             <section className="panel new-student-summary">
               <div className="panel-title">

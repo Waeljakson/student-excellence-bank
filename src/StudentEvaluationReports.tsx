@@ -164,6 +164,7 @@ export default function StudentEvaluationReports({
   const [newStudentId, setNewStudentId] = useState("");
   const [newQ, setNewQ] = useState("");
   const [detail, setDetail] = useState<ReportDetail | null>(null);
+  const [editingResponseId, setEditingResponseId] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState("");
   const [q, setQ] = useState("");
@@ -374,6 +375,7 @@ export default function StudentEvaluationReports({
         p_notes: draft.notes || null,
       });
       setMsg(`تم حفظ تقييم الطالب ${request.student_name}.`);
+      setEditingResponseId("");
       await loadRequests();
     } catch (error) {
       setMsg(niceError(error));
@@ -733,19 +735,119 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                 <div className="panel table-wrap">
                   <table className="evaluation-history">
                     <thead>
-                      <tr><th>الطالب</th><th>الفصل</th><th>المادة</th><th>تحصيليًا</th><th>سلوكيًا</th><th>تاريخ الرد</th></tr>
+                      <tr><th>الطالب</th><th>الفصل</th><th>المادة</th><th>تحصيليًا</th><th>سلوكيًا</th><th>تاريخ الرد</th><th></th></tr>
                     </thead>
                     <tbody>
-                      {completedRequests.map((request) => (
-                        <tr key={request.response_id}>
-                          <td>{request.student_name}</td>
-                          <td>{request.grade_name} / {request.class_name}</td>
-                          <td>{subjectLabel(request.subject_ar)}</td>
-                          <td>{ratingLabel(request.academic_rating)}</td>
-                          <td>{ratingLabel(request.behavior_rating)}</td>
-                          <td>{fmt(request.responded_at)}</td>
-                        </tr>
-                      ))}
+                      {completedRequests.map((request) => {
+                        const draft = drafts[request.response_id] || {
+                          academic: request.academic_rating || "",
+                          behavior: request.behavior_rating || "",
+                          notes: request.notes || "",
+                        };
+                        const editing = editingResponseId === request.response_id;
+                        return (
+                          <>
+                            <tr key={request.response_id}>
+                              <td>{request.student_name}</td>
+                              <td>{request.grade_name} / {request.class_name}</td>
+                              <td>{subjectLabel(request.subject_ar)}</td>
+                              <td>{ratingLabel(request.academic_rating)}</td>
+                              <td>{ratingLabel(request.behavior_rating)}</td>
+                              <td>{fmt(request.responded_at)}</td>
+                              <td>
+                                {request.report_status !== "COMPLETED" ? (
+                                  <button
+                                    type="button"
+                                    className="mini-btn"
+                                    onClick={() => setEditingResponseId(editing ? "" : request.response_id)}
+                                  >
+                                    {editing ? "إلغاء" : "تعديل التقييم"}
+                                  </button>
+                                ) : (
+                                  <small>مغلق نهائيًا</small>
+                                )}
+                              </td>
+                            </tr>
+                            {editing && (
+                              <tr key={`${request.response_id}:edit`} className="evaluation-edit-row">
+                                <td colSpan={7}>
+                                  <div className="evaluation-edit-box">
+                                    <div className="evaluation-rating-grid">
+                                      <label>
+                                        التقييم التحصيلي
+                                        <select
+                                          value={draft.academic}
+                                          onChange={(e) =>
+                                            setDrafts((prev) => ({
+                                              ...prev,
+                                              [request.response_id]: {
+                                                ...draft,
+                                                academic: e.target.value as Rating | "",
+                                              },
+                                            }))
+                                          }
+                                        >
+                                          <option value="">اختر</option>
+                                          {ratings.map(([value, label]) => (
+                                            <option key={value} value={value}>{label}</option>
+                                          ))}
+                                        </select>
+                                      </label>
+                                      <label>
+                                        التقييم السلوكي
+                                        <select
+                                          value={draft.behavior}
+                                          onChange={(e) =>
+                                            setDrafts((prev) => ({
+                                              ...prev,
+                                              [request.response_id]: {
+                                                ...draft,
+                                                behavior: e.target.value as Rating | "",
+                                              },
+                                            }))
+                                          }
+                                        >
+                                          <option value="">اختر</option>
+                                          {ratings.map(([value, label]) => (
+                                            <option key={value} value={value}>{label}</option>
+                                          ))}
+                                        </select>
+                                      </label>
+                                    </div>
+                                    <label>
+                                      ملاحظات المعلم
+                                      <textarea
+                                        rows={3}
+                                        value={draft.notes}
+                                        onChange={(e) =>
+                                          setDrafts((prev) => ({
+                                            ...prev,
+                                            [request.response_id]: { ...draft, notes: e.target.value },
+                                          }))
+                                        }
+                                        placeholder="عدّل الملاحظة عند الحاجة"
+                                      />
+                                    </label>
+                                    <div className="evaluation-edit-actions">
+                                      <button
+                                        type="button"
+                                        className="btn primary"
+                                        disabled={busy === request.response_id}
+                                        onClick={() => submitRequest(request)}
+                                      >
+                                        {busy === request.response_id ? "جارٍ حفظ التعديل..." : "حفظ التعديل"}
+                                      </button>
+                                      <button type="button" className="btn ghost" onClick={() => setEditingResponseId("")}>
+                                        إلغاء
+                                      </button>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

@@ -21,3 +21,7 @@
   .new-student-kpis{grid-template-columns:1fr 1fr}
   .new-student-kpis>div:last-child{grid-column:1/-1}
 }
+
+.new-student-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.new-student-actions .btn{min-width:190px}
+@media(max-width:760px){.new-student-actions{display:grid;grid-template-columns:1fr}.new-student-actions .btn{width:100%;min-width:0}}

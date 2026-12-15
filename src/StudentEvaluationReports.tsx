@@ -272,6 +272,43 @@ export default function StudentEvaluationReports({
     }
   }
 
+  async function addNewStudentOnly() {
+    if (!newStudentId) return;
+    setBusy("add-new-student");
+    setMsg("");
+    try {
+      await rpc("api_add_new_student_to_cohort", {
+        p_student_id: newStudentId,
+        p_academic_year: "1448",
+      });
+      setMsg("تمت إضافة الطالب إلى قائمة الطلاب الجدد. يمكنك إرسال طلب التقييم له في أي وقت.");
+      setNewStudentId("");
+      setNewQ("");
+      await loadNewStudents();
+    } catch (error) {
+      setMsg(niceError(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function sendExistingNewStudentEvaluation(row: NewStudentRow) {
+    setBusy(`send-new:${row.student_id}`);
+    setMsg("");
+    try {
+      const result = await rpc<{ report_no: string; teacher_count: number }>(
+        "api_create_new_student_evaluation_report",
+        { p_student_id: row.student_id, p_academic_year: row.academic_year || "1448" },
+      );
+      setMsg(`تم إرسال طلب تقييم الطالب ${row.student_name} إلى ${result.teacher_count} معلم/معلمين.`);
+      await Promise.all([loadNewStudents(), loadReports()]);
+    } catch (error) {
+      setMsg(niceError(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function createNewStudentReport(event: FormEvent) {
     event.preventDefault();
     if (!newStudentId) return;
@@ -544,9 +581,14 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                   </select>
                 </label>
               </div>
-              <button className="btn primary" disabled={busy === "create-new-student"}>
-                {busy === "create-new-student" ? "جارٍ إنشاء الطلب..." : "إضافة وإرسال طلب التقييم"}
-              </button>
+              <div className="new-student-actions">
+                <button type="button" className="btn ghost" onClick={addNewStudentOnly} disabled={!newStudentId || busy === "add-new-student"}>
+                  {busy === "add-new-student" ? "جارٍ الإضافة..." : "إضافة للقائمة فقط"}
+                </button>
+                <button className="btn primary" disabled={busy === "create-new-student"}>
+                  {busy === "create-new-student" ? "جارٍ إنشاء الطلب..." : "إضافة وإرسال طلب التقييم"}
+                </button>
+              </div>
             </form>
 
             <section className="panel new-student-summary">
@@ -572,7 +614,13 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                         <td>{row.responded_count} / {row.teacher_count}</td>
                         <td>{statusLabel(row.status)}</td>
                         <td className="new-student-notes">{row.notes_summary || "—"}</td>
-                        <td>{row.report_id && <button type="button" className="mini-btn" onClick={() => openReport(row.report_id!)}>التفاصيل</button>}</td>
+                        <td>
+                          {row.report_id
+                            ? <button type="button" className="mini-btn" onClick={() => openReport(row.report_id!)}>التفاصيل</button>
+                            : <button type="button" className="mini-btn" disabled={busy === `send-new:${row.student_id}`} onClick={() => sendExistingNewStudentEvaluation(row)}>
+                                {busy === `send-new:${row.student_id}` ? "جارٍ الإرسال..." : "إرسال طلب التقييم"}
+                              </button>}
+                        </td>
                       </tr>
                     ))}
                     {!newStudents.length && <tr><td colSpan={8} className="empty">لم تتم إضافة طلاب جدد إلى التقرير حتى الآن.</td></tr>}

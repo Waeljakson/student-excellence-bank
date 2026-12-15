@@ -250,10 +250,23 @@ export default function StudentEvaluationReports({
     }
   }
 
+  async function loadResolvedUncertainNames() {
+    if (!canAdmin) return;
+    try {
+      const data = await rpc<Array<{source_name:string}>>("api_new_student_name_resolutions", {
+        p_academic_year: "1448",
+      });
+      setResolvedUncertainNames(Array.isArray(data) ? data.map((x) => x.source_name) : []);
+    } catch (error) {
+      setMsg(niceError(error));
+    }
+  }
+
   useEffect(() => {
     void loadRequests();
     void loadReports();
     void loadNewStudents();
+    void loadResolvedUncertainNames();
   }, []);
 
   async function createReport(event: FormEvent) {
@@ -293,10 +306,14 @@ export default function StudentEvaluationReports({
         "api_create_new_student_evaluation_report",
         { p_student_id: studentId, p_academic_year: "1448" },
       );
+      await rpc("api_resolve_new_student_name", {
+        p_source_name: sourceName,
+        p_student_id: studentId,
+        p_academic_year: "1448",
+      });
       setMsg(`تم اعتماد المطابقة للاسم ${sourceName} وإرسال طلب التقييم إلى ${result.teacher_count} معلم/معلمين.`);
       setUnresolvedMatches((prev) => ({ ...prev, [sourceName]: "" }));
-      setResolvedUncertainNames((prev) => prev.includes(sourceName) ? prev : [...prev, sourceName]);
-      await Promise.all([loadNewStudents(), loadReports()]);
+      await Promise.all([loadNewStudents(), loadReports(), loadResolvedUncertainNames()]);
     } catch (error) {
       setMsg(niceError(error));
     } finally {

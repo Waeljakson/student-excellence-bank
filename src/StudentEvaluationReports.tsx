@@ -163,6 +163,7 @@ export default function StudentEvaluationReports({
   const [newStudents, setNewStudents] = useState<NewStudentRow[]>([]);
   const [newStudentId, setNewStudentId] = useState("");
   const [newQ, setNewQ] = useState("");
+  const [newStudentStageFilter, setNewStudentStageFilter] = useState<"ALL"|"MIDDLE"|"SECONDARY">("ALL");
   const [detail, setDetail] = useState<ReportDetail | null>(null);
   const [editingResponseId, setEditingResponseId] = useState("");
   const [msg, setMsg] = useState("");
@@ -195,6 +196,14 @@ export default function StudentEvaluationReports({
   const pendingRequests = newStudentRequests.filter((r) => !r.responded_at);
   const completedRequests = newStudentRequests.filter((r) => !!r.responded_at);
   const newStudentReports = reports.filter((r) => r.report_no?.startsWith("EV-NEW-"));
+  const filteredNewStudents = newStudents.filter((row) => {
+    if (newStudentStageFilter === "MIDDLE") return row.grade_name.includes("المتوسط");
+    if (newStudentStageFilter === "SECONDARY") return row.grade_name.includes("الثانوي");
+    return true;
+  });
+  const newStudentStageLabel =
+    newStudentStageFilter === "MIDDLE" ? "المرحلة المتوسطة" :
+    newStudentStageFilter === "SECONDARY" ? "المرحلة الثانوية" : "جميع المراحل";
 
   async function loadRequests() {
     if (!isTeacher) return;
@@ -340,7 +349,7 @@ export default function StudentEvaluationReports({
       window.alert("اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
       return;
     }
-    const rows = newStudents.map((r, index) => `<tr>
+    const rows = filteredNewStudents.map((r, index) => `<tr>
       <td>${index + 1}</td>
       <td><b>${esc(r.student_name)}</b><br><small>${esc(r.student_no)}</small></td>
       <td>${esc(r.grade_name)}</td>
@@ -353,7 +362,7 @@ export default function StudentEvaluationReports({
     win.document.open();
     win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الطلاب الجدد</title><style>
       @page{size:A4 landscape;margin:10mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#111;direction:rtl}h1{text-align:center;color:#0b3a65;margin-bottom:4px}.sub{text-align:center;margin-bottom:16px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #777;padding:7px;text-align:right;vertical-align:top}th{background:#eaf2e1;color:#173b2d}.notes{margin-top:14px;border:1px solid #777;min-height:80px;padding:10px}.screen{text-align:left;margin:12px 0}@media print{.screen{display:none}}</style></head><body>
-      <h1>تقرير عن الطلاب المستجدين للعام الدراسي 1448هـ</h1><div class="sub">${esc(schoolName)} — الحالة السلوكية والتحصيلية</div>
+      <h1>تقرير عن الطلاب المستجدين للعام الدراسي 1448هـ</h1><div class="sub">${esc(schoolName)} — ${esc(newStudentStageLabel)} — الحالة السلوكية والتحصيلية</div>
       <table><thead><tr><th>م</th><th>اسم الطالب</th><th>الصف</th><th>الفصل</th><th>تحصيليًا</th><th>سلوكيًا</th><th>ردود المعلمين</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="notes"><b>مرئيات وتوصيات المتابعة</b><br><br></div>
       <div class="screen"><button onclick="window.print()">طباعة التقرير</button></div>
@@ -601,16 +610,21 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                 <div><h3>التقرير الموحد للطلاب الجدد</h3><p>العام الدراسي 1448هـ — يتحدث تلقائيًا من تقييمات المعلمين.</p></div>
                 <button type="button" className="btn ghost" onClick={printNewStudentsReport}>طباعة التقرير الموحد</button>
               </div>
+              <div className="new-student-stage-filter" role="group" aria-label="تصفية المرحلة">
+                <button type="button" className={newStudentStageFilter==="ALL"?"active":""} onClick={()=>setNewStudentStageFilter("ALL")}>الكل</button>
+                <button type="button" className={newStudentStageFilter==="MIDDLE"?"active":""} onClick={()=>setNewStudentStageFilter("MIDDLE")}>المتوسطة</button>
+                <button type="button" className={newStudentStageFilter==="SECONDARY"?"active":""} onClick={()=>setNewStudentStageFilter("SECONDARY")}>الثانوية</button>
+              </div>
               <div className="new-student-kpis">
-                <div><small>إجمالي الطلاب</small><strong>{newStudents.length}</strong></div>
-                <div><small>اكتمل تقييمهم</small><strong>{newStudents.filter(r => r.status === "READY" || r.status === "COMPLETED").length}</strong></div>
-                <div><small>قيد التقييم</small><strong>{newStudents.filter(r => r.status === "PENDING" || r.status === "IN_PROGRESS").length}</strong></div>
+                <div><small>إجمالي الطلاب</small><strong>{filteredNewStudents.length}</strong></div>
+                <div><small>اكتمل تقييمهم</small><strong>{filteredNewStudents.filter(r => r.status === "READY" || r.status === "COMPLETED").length}</strong></div>
+                <div><small>قيد التقييم</small><strong>{filteredNewStudents.filter(r => r.status === "PENDING" || r.status === "IN_PROGRESS").length}</strong></div>
               </div>
               <div className="table-wrap">
                 <table>
                   <thead><tr><th>الطالب</th><th>الصف / الفصل</th><th>تحصيليًا</th><th>سلوكيًا</th><th>ردود المعلمين</th><th>الحالة</th><th>ملاحظات</th><th></th></tr></thead>
                   <tbody>
-                    {newStudents.map((row) => (
+                    {filteredNewStudents.map((row) => (
                       <tr key={row.cohort_id}>
                         <td><b>{row.student_name}</b><br/><small>{row.student_no}</small></td>
                         <td>{row.grade_name} / {row.class_name}</td>
@@ -628,7 +642,7 @@ th{background:#eef3f7;color:#0b3a65;-webkit-print-color-adjust:exact;print-color
                         </td>
                       </tr>
                     ))}
-                    {!newStudents.length && <tr><td colSpan={8} className="empty">لم تتم إضافة طلاب جدد إلى التقرير حتى الآن.</td></tr>}
+                    {!filteredNewStudents.length && <tr><td colSpan={8} className="empty">لا يوجد طلاب في المرحلة المحددة.</td></tr>}
                   </tbody>
                 </table>
               </div>

@@ -25,3 +25,19 @@
 .new-student-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .new-student-actions .btn{min-width:190px}
 @media(max-width:760px){.new-student-actions{display:grid;grid-template-columns:1fr}.new-student-actions .btn{width:100%;min-width:0}}
+
+.unresolved-new-students{border-top:4px solid #d7aa4a}
+.unresolved-new-student-list{display:flex;flex-direction:column;gap:10px}
+.unresolved-new-student-row{
+  display:grid;grid-template-columns:minmax(210px,.7fr) minmax(300px,1.3fr) auto;
+  gap:12px;align-items:center;padding:13px;border:1px solid #e3e9ed;border-radius:14px;background:#fffdf7
+}
+.unresolved-new-student-row small,.unresolved-new-student-row b{display:block}
+.unresolved-new-student-row small{font-size:9px;color:#8b7a58;margin-bottom:3px}
+.unresolved-new-student-row b{font-size:12px;color:#5f4a1f}
+.unresolved-new-student-row select{width:100%;min-height:42px;border:1px solid #d8e0e5;border-radius:11px;padding:9px 11px;background:#fff}
+.unresolved-new-student-row .btn{min-width:170px}
+@media(max-width:900px){
+  .unresolved-new-student-row{grid-template-columns:1fr}
+  .unresolved-new-student-row .btn{width:100%;min-width:0}
+}

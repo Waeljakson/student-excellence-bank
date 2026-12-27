@@ -1,0 +1,54 @@
+.final-exams{display:grid;gap:18px}
+.exam-semesters{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:14px;background:#eaf1f3}
+.exam-semesters button{border:0;border-radius:10px;padding:11px 8px;background:none;font:700 14px Cairo,sans-serif;color:#48606c;cursor:pointer}
+.exam-semesters button.active{background:#fff;color:#0b3a65;box-shadow:0 2px 8px #0b3a6522}
+.exam-card{width:100%;max-width:540px;margin:auto;border-radius:22px;overflow:hidden;background:#0b3a65;color:#fff;box-shadow:0 16px 36px #0b3a6533;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.exam-card header{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#0a7560}
+.exam-card header img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px;padding:5px}
+.exam-card header span,.exam-card header small{display:block;font-size:13px;color:#e2f5ef}
+.exam-card h3{margin:1px 0;font-size:20px;color:#fff}
+.exam-card-name{padding:18px 20px 14px}
+.exam-card-name small,.exam-card-seat small,.exam-card-place small{display:block;font-size:13px;color:#bfd3e4}
+.exam-card-name strong{display:block;font-size:20px;line-height:1.6}
+.exam-card-name span{font-size:14px;color:#dce8f2}
+.exam-card-seat{margin:0 20px;padding:12px;border-radius:16px;background:#fff;text-align:center}
+.exam-card-seat small{color:#566b78}
+.exam-card-seat b{display:block;font-size:38px;line-height:1.35;letter-spacing:3px;color:#0b3a65;font-variant-numeric:tabular-nums}
+.exam-card-place{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;padding:14px 20px 20px}
+.exam-card-place div{padding:10px 14px;border-radius:14px;background:#ffffff1a}
+.exam-card-place b{font-size:23px;line-height:1.5;color:#ffd978}
+.exam-schedule h4,.exam-rules h4{margin:0 0 10px;font-size:16px;color:#0b3a65}
+.exam-schedule ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exam-schedule li{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid #dbe5e8;border-radius:14px;background:#fff}
+.exam-schedule li>div:first-child b,.exam-schedule li small{display:block}
+.exam-schedule small{font-size:13px;color:#566b78}
+.exam-schedule strong{font-size:16px;color:#17313f}
+.exam-schedule i,.exam-schedule em{display:inline-block;margin-inline-start:8px;padding:1px 9px;border-radius:20px;font-style:normal;font-size:12px;font-weight:700;background:#e8eef4;color:#0b3a65}
+.exam-schedule em{background:#0a7560;color:#fff}
+.exam-schedule li.next{border:2px solid #0a7560;background:#f1faf7}
+.exam-schedule li.done{opacity:.6}
+.exam-time{display:grid;font-size:13px;color:#566b78}
+.exam-time b{font-size:15px;color:#17313f;font-variant-numeric:tabular-nums}
+.exam-rules{padding:14px 18px;border-radius:14px;background:#fff8e6}
+.exam-rules ul{margin:0;padding-inline-start:20px;font-size:14px;line-height:2;color:#3d3520}
+.exam-print{justify-self:center}
+.exam-home{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:0 0 16px;padding:16px 20px;border:0;border-radius:18px;background:#0b3a65;color:#fff;font-family:Cairo,sans-serif;text-align:start;cursor:pointer}
+.exam-home span small{display:block;font-size:13px;color:#c9dbe9}
+.exam-home span b{font-size:18px;color:#ffd978}
+.exam-home .exam-home-title{flex:1 1 230px}
+.exam-home .exam-home-title b{color:#fff}
+.exam-home em{font-style:normal;font-weight:700;font-size:14px;padding:8px 14px;border-radius:11px;background:#fff;color:#0b3a65}
+.exam-home:focus-visible,.exam-semesters button:focus-visible{outline:3px solid #ffd978;outline-offset:2px}
+@media(max-width:560px){.exam-schedule li{grid-template-columns:86px 1fr auto;gap:8px;padding:11px 10px}.exam-schedule strong{display:block;font-size:15px}.exam-schedule i,.exam-schedule em{margin-inline:0 5px}.exam-card-seat b{font-size:33px}.exam-home em{flex:1 1 100%;text-align:center}}
+@media print{
+  html:has(.exam-card),body:has(.exam-card){height:100vh;overflow:hidden;background:#fff!important}
+  body:has(.exam-card) *{visibility:hidden}
+  .final-exams :is(.exam-card,.exam-schedule,.exam-rules),.final-exams :is(.exam-card,.exam-schedule,.exam-rules) *{visibility:visible!important}
+  .final-exams{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:43% 1fr;align-items:start;gap:14px;padding:0;border:0;background:none;box-shadow:none}
+  .final-exams :is(.portal-panel-title,.exam-semesters,.exam-print){display:none}
+  .exam-card{box-shadow:none}
+  .exam-schedule li{grid-template-columns:100px 1fr auto;padding:8px 10px}
+  .exam-schedule em{display:none}
+  .exam-rules{grid-column:1/-1;padding:8px 16px}
+  .exam-rules ul{font-size:12px;line-height:1.7}
+}

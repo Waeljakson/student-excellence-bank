@@ -10,6 +10,7 @@ import PeriodNoticeCelebration from "./PeriodNoticeCelebration";
 import Phase2ExperiencePanel from "./Phase2ExperiencePanel";
 import PeriodNoticeViewer from "./PeriodNoticeViewer";
 import AssessmentStudentPanel from "./AssessmentStudentPanel";
+import FinalExams,{FinalExamHomeCard} from "./FinalExams";
 import AssessmentAnnouncementBanner from "./AssessmentAnnouncementBanner";
 import StudentFollowupPanel from "./StudentFollowupPanel";
 import MedalsPanel,{type Medal} from "./MedalsPanel";
@@ -32,7 +33,7 @@ type PortalData = {
   announcements: PortalAnnouncement[];
   followup_notes: FollowupNote[];
 };
-type StudentTab="home"|"competitions"|"rewards"|"medals"|"followup"|"checks"|"announcements"|"period-notices"|"assessments"|"period-notices"|"account";
+type StudentTab="home"|"final-exams"|"competitions"|"rewards"|"medals"|"followup"|"checks"|"announcements"|"period-notices"|"assessments"|"period-notices"|"account";
 
 function date(v?:string|null){return v?new Date(v).toLocaleDateString("ar-SA",{year:"numeric",month:"long",day:"numeric"}):"—"}
 function authError(result:any){if(result?.error)throw new Error(result.error.message||result.error.code||"تعذر تنفيذ العملية")}
@@ -151,6 +152,7 @@ export default function StudentPortal({cacheUserId=""}:{cacheUserId?:string}){
 
   const tabs:Array<{id:StudentTab;label:string;icon:string;count?:number}>=[
     {id:"home",label:"الرئيسية",icon:"⌂"},
+    ...(data.school_code==="MISHKAT"?[{id:"final-exams" as const,label:"الاختبارات النهائية",icon:"✍"}]:[]),
     {id:"competitions",label:"المسابقات",icon:"★",count:competitions.length},
     {id:"rewards",label:"المكافآت",icon:"◆"},
     {id:"medals",label:"ميداليات",icon:"🏅",count:medals.length},
@@ -188,6 +190,7 @@ export default function StudentPortal({cacheUserId=""}:{cacheUserId?:string}){
 
       <div className="student-tab-content">
         {tab==="home"&&<>
+          {data.school_code==="MISHKAT"&&<FinalExamHomeCard onOpen={()=>setTab("final-exams")}/>}
           {data.school_code==="MISHKAT"&&<AssessmentAnnouncementBanner/>}
           <Phase2ExperiencePanel mode="student" studentId={s.id}/>
           <section className="student-home-stats">
@@ -227,6 +230,7 @@ export default function StudentPortal({cacheUserId=""}:{cacheUserId?:string}){
 
                  {allowsPeriodNotices&&tab==="period-notices"&&<PeriodNoticeViewer schoolName={data.school_name}/>}
 {tab==="assessments"&&<AssessmentStudentPanel/>}
+{tab==="final-exams"&&data.school_code==="MISHKAT"&&<FinalExams/>}
 {tab==="account"&&<section className="portal-panel student-account-panel">
           <div className="portal-panel-title"><div><h3>إعدادات حسابي</h3><p>الصورة الشخصية وكلمة المرور</p></div><span>⚙</span></div>
           <div className="student-account-grid">

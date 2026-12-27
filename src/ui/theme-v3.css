@@ -265,5 +265,5 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
 @keyframes sx-stamp{from{transform:scale(1.18) rotate(-2deg);opacity:0}}
 @keyframes sx-spill{from{transform:translate(-50%,-50%) scale(.3)}55%{opacity:1}to{transform:translate(var(--x),calc(var(--y) + 420px)) rotateY(720deg) rotate(var(--r));opacity:0}}
 }
-@media print{#root .content>.check-print,#root .content>.check-print *{visibility:visible!important}.sx-tabjump,.sx-side,.sx-dock,.sx-scrim,.sx-burst{display:none!important}}
+@media print{*,*:before,*:after{animation:none!important;transition:none!important}#root .content>.check-print,#root .content>.check-print *{visibility:visible!important}.sx-tabjump,.sx-side,.sx-dock,.sx-scrim,.sx-burst{display:none!important}}
 @media(prefers-reduced-motion:reduce){.sx-side,.sx-coin i,.sx-cheque{transition:none!important}}

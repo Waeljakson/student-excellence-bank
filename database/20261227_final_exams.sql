@@ -33,7 +33,14 @@ CREATE TABLE IF NOT EXISTS public.final_exam_schedule(
   CHECK(ends_at>starts_at),
   PRIMARY KEY(term_id,grade_id,exam_date,period_no)
 );
-REVOKE ALL ON TABLE public.final_exam_terms, public.final_exam_seats, public.final_exam_schedule FROM PUBLIC, anonymous, authenticated;
+-- Overrides final_exam_terms.instructions for one grade.
+CREATE TABLE IF NOT EXISTS public.final_exam_grade_instructions(
+  term_id uuid NOT NULL REFERENCES public.final_exam_terms(id) ON DELETE CASCADE,
+  grade_id uuid NOT NULL REFERENCES public.grades(id) ON DELETE CASCADE,
+  instructions jsonb NOT NULL,
+  PRIMARY KEY(term_id,grade_id)
+);
+REVOKE ALL ON TABLE public.final_exam_terms, public.final_exam_seats, public.final_exam_schedule, public.final_exam_grade_instructions FROM PUBLIC, anonymous, authenticated;
 
 CREATE OR REPLACE FUNCTION public.api_final_exams(p_student_id uuid DEFAULT NULL, p_student_no text DEFAULT NULL, p_school_code text DEFAULT NULL, p_token text DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public','pg_temp' AS $function$
@@ -68,7 +75,7 @@ BEGIN
       'school_name',sc.name_ar,
       'terms',COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
-          'semester',t.semester,'academic_year',t.academic_year,'instructions',t.instructions,
+          'semester',t.semester,'academic_year',t.academic_year,'instructions',COALESCE((SELECT gi.instructions FROM final_exam_grade_instructions gi WHERE gi.term_id=t.id AND gi.grade_id=g.id),t.instructions),
           'seat',(SELECT jsonb_build_object('seat_no',x.seat_no,'committee_no',x.committee_no,'room',x.room_ar)
                   FROM final_exam_seats x WHERE x.term_id=t.id AND x.student_id=s.id),
           'schedule',COALESCE((SELECT jsonb_agg(jsonb_build_object(

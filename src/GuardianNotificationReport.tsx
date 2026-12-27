@@ -56,17 +56,17 @@ export default function GuardianNotificationReport(){
           <option value="ALL">كل الحالات</option><option value="SENT">تم الإرسال</option><option value="PENDING">معلق / جارٍ</option><option value="FAILED">فشل / تجاوز</option>
         </select>
       </div>
-      <div style={{overflowX:"auto"}}>
-        <table className="guardian-visitors-table">
-          <thead><tr><th>الحالة</th><th>الطالب</th><th>ولي الأمر</th><th>وقت الإرسال</th><th>الملاحظة الأصلية</th><th>نص رسالة واتساب</th></tr></thead>
+      <div className="gn-wrap">
+        <table className="gn-table">
+          <thead><tr><th>الحالة</th><th>الطالب</th><th>ولي الأمر</th><th>وقت الإرسال</th><th>الملاحظة الأصلية</th><th>رسالة واتساب</th></tr></thead>
           <tbody>
             {rows.map(r=><tr key={r.id}>
-              <td><b>{statusLabel(r.status)}</b><small style={{display:"block"}}>محاولات: {r.attempts}</small>{r.last_error&&<small style={{display:"block",maxWidth:220}}>{r.last_error}</small>}</td>
-              <td><b>{r.student_name}</b><small style={{display:"block"}}>{r.student_no}</small><small style={{display:"block"}}>{r.grade_name||"—"} / {r.class_name||"—"}</small></td>
-              <td><b>{r.guardian_name||"ولي أمر الطالب"}</b><small style={{display:"block",direction:"ltr"}}>{r.guardian_mobile||"—"}</small></td>
-              <td>{r.status==="SENT"?fmt(r.sent_at):fmt(r.last_attempt_at||r.created_at)}</td>
-              <td style={{minWidth:260}}><b>{r.category_ar||r.subject_ar||"ملاحظة"}</b><div>{r.note_text}</div><small>{r.note_date}</small></td>
-              <td style={{minWidth:320,whiteSpace:"pre-line"}}>{r.message_text}<small style={{display:"block",marginTop:8}}>القالب: {r.template_name}</small></td>
+              <td data-label="الحالة"><b className={"gn-status "+r.status.toLowerCase()}>{statusLabel(r.status)}</b><small style={{display:"block"}}>محاولات: {r.attempts}</small>{r.last_error&&<small style={{display:"block"}}>{r.last_error}</small>}</td>
+              <td data-label="الطالب"><b>{r.student_name}</b><small style={{display:"block"}}>{r.student_no}</small><small style={{display:"block"}}>{r.grade_name||"—"} / {r.class_name||"—"}</small></td>
+              <td data-label="ولي الأمر"><b>{r.guardian_name||"ولي أمر الطالب"}</b><small style={{display:"block"}}><bdi dir="ltr">{r.guardian_mobile||"—"}</bdi></small></td>
+              <td data-label="وقت الإرسال">{r.status==="SENT"?fmt(r.sent_at):fmt(r.last_attempt_at||r.created_at)}</td>
+              <td data-label="الملاحظة"><b>{r.category_ar||r.subject_ar||"ملاحظة"}</b>{r.note_text.length>140?<details className="gn-more"><summary><span>{r.note_text}</span></summary></details>:<div className="gn-text">{r.note_text}</div>}<small>{r.note_date}</small></td>
+              <td data-label="رسالة واتساب"><details className="gn-msg"><summary>عرض الرسالة</summary><div className="gn-text">{r.message_text}</div><small>القالب: {r.template_name}</small></details></td>
               
             </tr>)}
             {!busy&&!rows.length&&<tr><td colSpan={6} style={{textAlign:"center",padding:24}}>لا توجد إشعارات مطابقة.</td></tr>}

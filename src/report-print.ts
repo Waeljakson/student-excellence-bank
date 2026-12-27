@@ -6,6 +6,9 @@ const esc=(v:any)=>String(v??"").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;
 function cleanTable(source:HTMLTableElement){
   const clone=source.cloneNode(true) as HTMLTableElement;
   clone.querySelectorAll("button,input,select,textarea,.no-print,.screen-only,.auto-report-print-toolbar").forEach(x=>x.remove());
+  // Paper has no "show more": print collapsed text in full, without its toggle label.
+  clone.querySelectorAll(".gn-msg>summary").forEach(x=>x.remove());
+  clone.querySelectorAll("details").forEach(d=>{const box=document.createElement("div");box.append(...d.childNodes);d.replaceWith(box)});
   const firstRow=clone.querySelector("thead tr")||clone.querySelector("tr");
   const remove:number[]=[];
   if(firstRow){
@@ -24,6 +27,12 @@ function cleanTable(source:HTMLTableElement){
     const h=el as HTMLElement;
     h.style.maxHeight="";h.style.overflow="";h.style.display="";
   });
+  if(clone.classList.contains("gn-table")){
+    clone.style.setProperty("table-layout","fixed","important");
+    clone.querySelectorAll<HTMLElement>("thead th").forEach((th,k)=>th.style.setProperty("width",[10,15,15,11,29,20][k]+"%","important"));
+    clone.querySelectorAll<HTMLElement>("td small").forEach(x=>x.style.setProperty("display","block","important"));
+    clone.querySelectorAll<HTMLElement>("td b").forEach(x=>x.style.setProperty("display","block","important"));
+  }
   return clone;
 }
 

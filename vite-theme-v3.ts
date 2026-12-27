@@ -69,7 +69,16 @@ export default function themeV3():Plugin{
   return{name:"theme-v3",enforce:"pre",transform(code,id){
     if(!THEME_V3)return;
     const path=id.split("?")[0].replace(/\\/g,"/");
-    if(/\/src\/[^/]+\.css$/.test(path))return{code:css(code),map:null};
+    if(/\/src\/[^/]+\.css$/.test(path)){
+      let sheet=css(code);
+      if(path.endsWith("/src/styles.css")){
+        // The base sheet forbade wrapping in every table, so one long note stretched its table for thousands of pixels.
+        const next=sheet.replace(/(th,td\{[^}]*?);white-space:nowrap\}/,"$1}td{min-width:84px}");
+        if(next===sheet)throw new Error("theme-v3: table rule missing in styles.css");
+        sheet=next;
+      }
+      return{code:sheet,map:null};
+    }
     const key=Object.keys(EDITS).find(k=>path.endsWith("/"+k));if(!key)return;
     let out=code;
     for(const[a,b]of EDITS[key]){

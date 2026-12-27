@@ -47,7 +47,7 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
 .gn-msg[open] summary{margin-bottom:8px}
 
 /* ---- side navigation ---- */
-.sx-side{position:fixed;inset:0 0 0 auto;width:var(--sx-side);z-index:1500;display:flex;flex-direction:column;background:var(--sx-green);color:#e9f6f0}
+.sx-side{position:fixed;inset:0 0 0 auto;width:var(--sx-side);z-index:0;display:flex;flex-direction:column;background:var(--sx-green);color:#e9f6f0}
 .sx-side button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .sx-brand{display:flex;align-items:center;gap:12px;padding:20px 18px 14px}
 .sx-brand img{width:50px;height:50px;object-fit:contain;padding:4px;border-radius:14px;background:#fff}
@@ -77,6 +77,13 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
 .sx-face img{width:100%;height:100%;object-fit:cover}
 .sx-user button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#ffffff14}
 .sx-dock,.sx-scrim{display:none}
+
+/* Dialogs live inside the page layer, so navigation, bell and footer must step behind them. */
+#root .main-area>footer{z-index:0}
+/* A lingering entrance animation turned each section into a cage for the dialogs opened inside it. */
+#root .content>:is(section,div):not(.check-print){animation:none}
+#root:has([class*="-overlay"],[class$="-backdrop"],[class*="-backdrop "]) :is(.notification-center,.sx-dock,.install-app-button){visibility:hidden}
+#root .guardian-visitors-table td:nth-child(n+3){white-space:nowrap}
 
 /* ---- page header ---- */
 #root .topbar{position:relative!important;top:auto!important;padding:24px 30px 4px!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -228,7 +235,7 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
   #root .sx-shell .main-area{margin:0!important;width:100%!important}
   .sx-locked{overflow:hidden}
   .sx-scrim{display:block;position:fixed;inset:0;z-index:1490;background:#02221c99}
-  .sx-side{inset:auto 0 70px;width:auto;max-height:calc(100dvh - 110px);border-radius:24px 24px 0 0;transform:translateY(calc(100% + 80px));visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility .28s}
+  .sx-side{z-index:1500;inset:auto 0 70px;width:auto;max-height:calc(100dvh - 110px);border-radius:24px 24px 0 0;transform:translateY(calc(100% + 80px));visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1),visibility .28s}
   .sx-side.open{transform:none;visibility:visible}
   .sx-close{display:grid;place-items:center;width:44px;height:44px;margin-inline-start:auto;border-radius:50%;background:#ffffff1a!important;font-size:15px}
   .sx-brand{padding:14px 16px 10px}.sx-brand img{width:42px;height:42px}

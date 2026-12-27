@@ -79,8 +79,10 @@ export default function themeV3():Plugin{
     }
     if(key==="src/GuardianPortal.tsx"){
       const nav=out.match(/<nav className="guardian-tabs">.*?<\/nav>/s)?.[0],card=/(<section className="guardian-student-card">.*?<\/section>)/s;
-      if(!nav||!card.test(out))throw new Error("theme-v3: guardian tabs missing");
-      out=out.replace(nav,"").replace(card,m=>m+"\n        "+nav+"<TabJump/>");
+      // Parents came for this first: the exam card sits right under the student's name, on every tab.
+      const exam=out.match(/\{tab==="overview"&&isMishkatShoula&&(<FinalExamHomeCard .*?setTab\("final-exams"\)\}\/>)\}/s);
+      if(!nav||!exam||!card.test(out))throw new Error("theme-v3: guardian tabs or exam card missing");
+      out=out.replace(nav,"").replace(exam[0],"").replace(card,m=>m+`\n        {isMishkatShoula&&tab!=="final-exams"&&<div className="guardian-exam-first">${exam[1]}</div>}\n        `+nav+"<TabJump/>");
     }
     return{code:out,map:null};
   }};

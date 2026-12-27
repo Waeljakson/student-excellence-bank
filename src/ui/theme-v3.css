@@ -190,6 +190,13 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
 .sx-tabjump{display:none}
 #root :is(.student-tab-content,.portal-panel,.guardian-tabs,.student-tabs){scroll-margin-top:12px}
 
+.guardian-exam-first .exam-home{margin:16px 0 0;padding:20px 24px;border-radius:22px}
+.guardian-exam-first .exam-home-title b{font-size:21px}
+.guardian-exam-first .exam-home small{font-size:14.5px}
+.guardian-exam-first .exam-home span b{font-size:24px}
+.guardian-exam-first .exam-home-seat b{letter-spacing:1px}
+.guardian-exam-first .exam-home em{min-height:48px;display:grid;place-items:center;padding:0 18px;font-size:15.5px}
+
 /* ---- install button sits in the page flow, so it never covers a control ---- */
 .install-app-button{position:static!important;width:max-content;margin:0 auto 24px;background:var(--sx-mint)!important;color:var(--sx-green)!important;box-shadow:none!important}
 #root:has(.sx-shell) .install-app-button{margin-right:calc(var(--sx-side) + 30px)}
@@ -243,6 +250,11 @@ body{background:var(--sx-paper)!important;color:var(--sx-ink);font-family:Cairo,
   .sx-tabjump{position:fixed;inset:auto 0 16px;margin:auto;width:max-content;z-index:1300;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--sx-gold);color:#3a2a00;font:700 15px Cairo,sans-serif;box-shadow:0 8px 20px #02221c4d;transform:translateY(90px);visibility:hidden;transition:transform .22s,visibility .22s}
   .sx-tabjump .sx-icon{--accent:#fff}.sx-tabjump.on{transform:none;visibility:visible}
   #root :is(.student-portal,.guardian-portal){padding-bottom:64px}
+  .guardian-exam-first .exam-home{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:18px 16px}
+  .guardian-exam-first :is(.exam-home-title,.exam-home-seat,em){grid-column:1/-1}
+  .guardian-exam-first .exam-home-seat{padding:8px;border-radius:14px;background:#fff;text-align:center}
+  .guardian-exam-first .exam-home .exam-home-seat b{font-size:34px;line-height:1.35}
+  .guardian-exam-first .exam-home>span:not(.exam-home-title,.exam-home-seat){padding:8px 14px;border-radius:14px;background:#f0e3b5}
   .sx-podium b{font-size:13px}
   #root:has(.sx-shell) .install-app-button{margin-right:auto}
   #root:has(.auth-page) .install-app-button{top:12px;left:12px;padding:10px!important}

@@ -41,9 +41,9 @@ export function FinalExamHomeCard({onOpen,...access}:FinalExamAccess&{onOpen:()=
   const term=data?.terms.filter(t=>t.seat&&t.schedule.some(e=>e.date>=today())).pop();
   if(!data||!term?.seat)return null;
   const next=term.schedule.find(e=>e.date>=today())!;
-  return <button type="button" className="exam-home" onClick={onOpen}>
-    <span className="exam-home-title"><b>بطاقة الاختبارات النهائية</b><small>الاختبار القادم: {next.subject} — {inDays(daysTo(next.date))}</small></span>
-    <span><small>رقم الجلوس</small><b dir="ltr">{term.seat.seat_no}</b></span>
+  return <button type="button" className="exam-home" onClick={()=>{onOpen();setTimeout(()=>document.querySelector(".final-exams")?.scrollIntoView({behavior:"smooth",block:"start"}),80)}}>
+    <span className="exam-home-title"><b>بطاقة الاختبارات النهائية</b><small>الاختبار القادم: {next.subject}، {weekday(next.date)} {next.from} ({inDays(daysTo(next.date))})</small></span>
+    <span className="exam-home-seat"><small>رقم الجلوس</small><b dir="ltr">{term.seat.seat_no}</b></span>
     <span><small>اللجنة</small><b>{term.seat.committee_no}</b></span>
     <span><small>المقر</small><b>{term.seat.room}</b></span>
     <em>عرض البطاقة والجدول</em>

@@ -4,7 +4,7 @@ import {Icon} from "./Graphics";
 type Item=[string,string,string];
 type Props={profile:any;schoolName:string;items:Item[];tab:string;setTab:(t:any)=>void;badges:Record<string,number>;logo:string;onSignOut:()=>void};
 const GROUPS:Array<[string,string[]]>=[
-  ["العمل اليومي",["dashboard","checks","khameesna","followup","referrals","behavioral","student-exits","redemption"]],
+  ["العمل اليومي",["dashboard","checks","khameesna","followup","referrals","medical-excuses","behavioral","student-exits","redemption"]],
   ["الطلاب",["students","rankings","rewards","student-dossier","excellence-path","phase3-support"]],
   ["التقييم والنتائج",["student-evaluations","periodic-evaluations","assessments-admin","period-notices-admin"]],
   ["التقارير والتواصل",["smart-dashboard","teacher-stats","teacher-student-report","student-exit-analytics","phase2-messages","guardian-notifications-report"]],

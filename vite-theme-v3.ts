@@ -13,7 +13,7 @@ const EDITS:Record<string,Step[]>={
   "src/main.tsx":[['import "./executive-ui-v2.css";','import "./executive-ui-v2.css";\nimport "./ui/theme-v3.css";']],
   "src/App.tsx":[
     ['import QRCode from "qrcode";',G+'import SideNav from "./ui/SideNav";\nimport QRCode from "qrcode";'],
-    [/<div className="app-shell"><aside className="sidebar">.*?<\/aside>/s,'<div className="app-shell sx-shell"><SideNav profile={profile} schoolName={schoolName} items={nav} tab={tab} setTab={setTab} badges={{referrals:referralCount}} logo={SCHOOL_LOGO} onSignOut={()=>void forceSignOut()}/>'],
+    [/<div className="app-shell"><aside className="sidebar">.*?<\/aside>/s,'<div className="app-shell sx-shell"><SideNav profile={profile} schoolName={schoolName} items={nav} tab={tab} setTab={setTab} badges={{referrals:referralCount,"medical-excuses":excuseCount}} logo={SCHOOL_LOGO} onSignOut={()=>void forceSignOut()}/>'],
     [/<section className="dashboard-showcase">.*?<\/section>/s,'<DashboardHero today={Number(data.today_points)||0} pointValue={Number(data.point_value_sar)||0} last={checks[0]} teacher={isTeacher}/>'],
     ['بيانات مباشرة وآمنة من Neon','ملخص اليوم في مدرستك'],
     ['<div className="dashboard-kpi-icon">{icon}</div>','<div className="dashboard-kpi-icon"><Icon name={icon}/></div>'],

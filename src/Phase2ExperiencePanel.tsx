@@ -1,3 +1,4 @@
+import {isAppActive} from "./neon-sync";
 import {useEffect,useState} from "react";
 import {niceError,rpc} from "./client";
 import {enableMobileSchoolAlerts,disableMobileSchoolAlerts,mobileSchoolAlertsEnabled,mobileSchoolAlertsSupported,notifyNewSchoolMessages} from "./mobile-school-alerts";
@@ -35,7 +36,7 @@ export default function Phase2ExperiencePanel({mode,studentNo,schoolCode,student
  return()=>{live=false};
  },[mode,studentNo,schoolCode,studentId,tick]);
  useEffect(()=>{const onFocus=()=>{if(document.visibilityState==="visible")setTick(x=>x+1)};
- const timer=window.setInterval(()=>{if(document.visibilityState==="visible")setTick(x=>x+1)},120000);
+ const timer=window.setInterval(()=>{if(isAppActive())setTick(x=>x+1)},120000);
  window.addEventListener("focus",onFocus);return()=>{window.clearInterval(timer);window.removeEventListener("focus",onFocus)}},[]);
  const messages=data?.messages||[];
  const level=data?.level;

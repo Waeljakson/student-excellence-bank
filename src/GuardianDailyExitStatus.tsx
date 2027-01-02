@@ -1,5 +1,6 @@
 import {useEffect,useState} from "react";
 import {niceError,rpc} from "./client";
+import {isAppActive} from "./neon-sync";
 import "./student-exit-tracker.css";
 
 type ExitEvent={id:string;lesson_no:number;subject_ar?:string;exited_at:string;returned_at?:string|null;duration_minutes:number;teacher_name?:string};
@@ -88,7 +89,7 @@ export default function GuardianDailyExitStatus({studentId,studentNo,schoolCode,
 
   useEffect(()=>{
     void load();
-    const timer=window.setInterval(()=>void load(),60000);
+    const timer=window.setInterval(()=>{if(isAppActive())void load()},60000);
     return()=>window.clearInterval(timer);
   },[studentId,studentNo,schoolCode,notes]);
 
